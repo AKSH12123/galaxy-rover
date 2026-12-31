@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Galaxy Rover — Lunar Vanguard</title>
+<title>galaxy rover.com</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a18'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23f5a63a'/%3E%3Cellipse cx='32' cy='32' rx='28' ry='8' fill='none' stroke='%2348d6ff' stroke-width='4' transform='rotate(-22 32 32)'/%3E%3C/svg%3E">
-<meta name="description" content="A 3D lunar sci-fi combat driving game with interactive cutscenes, animated crew characters, procedural PBR terrain, upgrades, and a dreadnought mothership boss.">
+<meta name="description" content="galaxy rover.com — A 3D lunar sci-fi combat game featuring a Lamborghini Aventador hover-supercar, realistic crew characters, interactive cutscenes, and a dreadnought mothership boss.">
 <style>
   :root {
     --bg: #03050d;
@@ -324,14 +324,14 @@
     text-align: center;
   }
   .start-top h1 {
-    font-size: clamp(36px, 7.5vw, 68px); margin: 0;
-    letter-spacing: 0.06em; text-transform: uppercase;
+    font-size: clamp(32px, 6.8vw, 62px); margin: 0;
+    letter-spacing: 0.03em;
     text-shadow: 0 6px 30px rgba(0, 0, 0, 0.85);
     font-weight: 900;
   }
   .start-sub {
     margin: 6px 0 0; font-size: clamp(12px, 2vw, 14px);
-    letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold);
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
     text-shadow: 0 2px 12px rgba(0,0,0,0.9); font-weight: 700;
   }
   .start-card {
@@ -498,8 +498,8 @@
 <!-- Title / End Overlay -->
 <div id="start">
   <div class="start-top">
-    <h1>Galaxy Rover</h1>
-    <p class="start-sub">Lunar Vanguard</p>
+    <h1>galaxy rover.com</h1>
+    <p class="start-sub">Aventador Hover Edition · Nyx-7</p>
   </div>
   <div class="start-card">
     <p id="story">Our dreadnought broke apart above the ringed moon Nyx-7. Meet your crew at Base Camp, choose your tactical loadout in the briefing, recover three reactor parts from drone-guarded outposts, and bring down the Mothership.</p>
@@ -991,10 +991,84 @@ const holoOutposts = sites.map((s) => {
 rocks.push({ x: 0, z: 11.8, r: 1.5, top: 2.5 });
 
 // ───────────────────────────────────────────────────────────────────────────
-// 6. THREE ANIMATED, INTERACTIVE CHARACTERS (Vance + NEW Kai + NEW Mira)
+// 6. THREE REALISTIC, ANIMATED, INTERACTIVE CHARACTERS
 // ───────────────────────────────────────────────────────────────────────────
-const DARK_MAT = mat(0x171b24, 0.55, 0.6);
-const VISOR_BASE = mat(0x183952, 0.95, 0.06, 0x1e7fa8, 0.65);
+const DARK_MAT = mat(0x161a22, 0.58, 0.62);
+
+// Procedural woven nomex / carbon space-suit fabric + armor seam texture
+function makeSuitTextures(baseHex, accentHex, patchLabel) {
+  const col = new T.Color(baseHex), acc = new T.Color(accentHex);
+  const br = Math.round(col.r * 255), bg = Math.round(col.g * 255), bb = Math.round(col.b * 255);
+  const ar = Math.round(acc.r * 255), ag = Math.round(acc.g * 255), ab = Math.round(acc.b * 255);
+  const mapC = mkCanvas(256, 256, (g, w, h) => {
+    g.fillStyle = `rgb(${br},${bg},${bb})`; g.fillRect(0, 0, w, h);
+    // Fine ballistic weave
+    g.fillStyle = 'rgba(0,0,0,0.06)';
+    for (let y = 0; y < h; y += 4) for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) g.fillRect(x, y, 2, 2);
+    // Quilted pressure seams
+    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 2;
+    for (let y = 32; y < h; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    // Subtle accent striping
+    g.fillStyle = `rgba(${ar},${ag},${ab},0.9)`;
+    g.fillRect(0, 12, w, 8); g.fillRect(0, 232, w, 10);
+    // Mission badge emblem
+    g.fillStyle = '#0e1726'; g.beginPath(); g.arc(128, 128, 22, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = `rgb(${ar},${ag},${ab})`; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#eef4ff'; g.font = 'bold 11px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(patchLabel, 128, 128);
+  });
+  const bumpC = mkCanvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#626262';
+    for (let y = 0; y < h; y += 4) for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) g.fillRect(x, y, 2, 2);
+    g.strokeStyle = '#383838'; g.lineWidth = 3;
+    for (let y = 32; y < h; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  });
+  const map = new T.CanvasTexture(mapC), bump = new T.CanvasTexture(bumpC);
+  map.encoding = T.sRGBEncoding;
+  return { map, bump };
+}
+
+// Procedural realistic human face texture (u=0.5 faces +Z when mesh.rotation.y = -PI/2)
+function makeFaceTexture(cfg) {
+  const c = mkCanvas(512, 256, (g, w, h) => {
+    g.fillStyle = cfg.skin; g.fillRect(0, 0, w, h);
+    // Subtle warm skin mottling & subsurface blush
+    const cheekL = g.createRadialGradient(212, 146, 4, 212, 146, 32);
+    cheekL.addColorStop(0, 'rgba(205, 95, 80, 0.24)'); cheekL.addColorStop(1, 'rgba(205, 95, 80, 0)');
+    g.fillStyle = cheekL; g.fillRect(175, 110, 75, 75);
+    const cheekR = g.createRadialGradient(300, 146, 4, 300, 146, 32);
+    cheekR.addColorStop(0, 'rgba(205, 95, 80, 0.24)'); cheekR.addColorStop(1, 'rgba(205, 95, 80, 0)');
+    g.fillStyle = cheekR; g.fillRect(262, 110, 75, 75);
+    // Subtle forehead & chin lighting shading
+    const shade = g.createRadialGradient(256, 118, 12, 256, 128, 120);
+    shade.addColorStop(0, 'rgba(255,240,220,0.12)');
+    shade.addColorStop(1, 'rgba(40,18,10,0.22)');
+    g.fillStyle = shade; g.fillRect(0, 0, w, h);
+    // Light stubble for Kai
+    if (cfg.id === 'kai') {
+      g.fillStyle = 'rgba(28,22,20,0.14)';
+      g.beginPath(); g.ellipse(256, 178, 52, 28, 0, 0, Math.PI); g.fill();
+      // Subtle tiny mechanic smudge
+      g.fillStyle = 'rgba(22,20,18,0.24)';
+      g.beginPath(); g.ellipse(294, 152, 11, 3.5, -0.35, 0, Math.PI * 2); g.fill();
+    }
+    // Natural nose bridge shadow
+    g.fillStyle = 'rgba(65,30,18,0.18)';
+    g.beginPath(); g.moveTo(250, 118); g.lineTo(246, 150); g.lineTo(256, 154); g.lineTo(266, 150); g.lineTo(262, 118); g.fill();
+    // Expressive eyebrows
+    g.strokeStyle = cfg.hair; g.lineWidth = cfg.id === 'kai' ? 6 : 4.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(206, 106); g.quadraticCurveTo(228, 97, 244, 105); g.stroke();
+    g.beginPath(); g.moveTo(268, 105); g.quadraticCurveTo(284, 97, 306, 106); g.stroke();
+    // Hairline shading at back & crown of scalp
+    g.fillStyle = cfg.hair;
+    g.fillRect(0, 0, w, 72);
+    g.beginPath(); g.arc(256, 86, 110, Math.PI, 0, false); g.fill();
+  });
+  const tex = new T.CanvasTexture(c);
+  tex.encoding = T.sRGBEncoding;
+  return tex;
+}
 
 function createCharacter(cfg) {
   const root = new T.Group();
@@ -1002,243 +1076,505 @@ function createCharacter(cfg) {
   root.rotation.y = cfg.ry;
   scene.add(root);
 
-  const primary = mat(cfg.suitColor, 0.25, 0.52);
-  const accent = mat(cfg.accentColor, 0.35, 0.42, cfg.accentColor, 0.16);
-  const visorMat = mat(0x10283d, 0.95, 0.08, cfg.visorGlow, 0.85);
-  const metal = mat(0x9aa6b8, 0.85, 0.28);
+  const suitTex = makeSuitTextures(cfg.suitColor, cfg.accentColor, cfg.patch);
+  const fabric = new T.MeshStandardMaterial({
+    map: suitTex.map, bumpMap: suitTex.bump, bumpScale: 0.04,
+    roughness: 0.72, metalness: 0.14
+  });
+  const undersuit = mat(0x1b2029, 0.25, 0.78);
+  const armor = new T.MeshPhysicalMaterial({
+    color: cfg.suitColor, metalness: 0.48, roughness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.18, envMap: ENV_TEX
+  });
+  const accent = mat(cfg.accentColor, 0.42, 0.34, cfg.accentColor, 0.12);
+  const titanium = new T.MeshPhysicalMaterial({
+    color: 0x9aa8ba, metalness: 0.88, roughness: 0.24, envMap: ENV_TEX
+  });
+  const skinMat = new T.MeshStandardMaterial({
+    map: makeFaceTexture(cfg), roughness: 0.62, metalness: 0.02
+  });
+  const plainSkin = new T.MeshStandardMaterial({ color: cfg.skin, roughness: 0.62, metalness: 0.02 });
+  const hairMat = new T.MeshStandardMaterial({ color: cfg.hair, roughness: 0.78, metalness: 0.08 });
+  const lipMat = new T.MeshStandardMaterial({ color: cfg.lips, roughness: 0.45, metalness: 0.05 });
+  const visorMat = new T.MeshPhysicalMaterial({
+    color: 0xb8e0f5, metalness: 0.15, roughness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.02,
+    transparent: true, opacity: 0.24, emissive: cfg.visorGlow, emissiveIntensity: 0.10,
+    envMap: ENV_TEX, depthWrite: false, side: T.DoubleSide
+  });
 
-  // Boots & legs
-  for (const x of [-0.17, 0.17]) {
-    mesh(new T.CylinderGeometry(0.12, 0.10, 0.5, 10), primary, x, 0.65, 0, root);
-    mesh(new T.CylinderGeometry(0.105, 0.12, 0.42, 10), DARK_MAT, x, 0.26, 0.02, root);
-    mesh(new T.BoxGeometry(0.20, 0.11, 0.32), DARK_MAT, x, 0.055, 0.08, root);
-    mesh(new T.SphereGeometry(0.09, 10, 8), accent, x, 0.45, 0.06, root); // Knee pad
+  // Layered Tactical Boots + Realistic Proportioned Legs (stance slightly natural)
+  for (const [sx, splay] of [[-0.145, 0.08], [0.145, -0.08]]) {
+    const leg = new T.Group(); leg.position.set(sx, 0, 0); leg.rotation.y = splay; root.add(leg);
+    // Boot sole & toe box
+    mesh(new T.BoxGeometry(0.14, 0.055, 0.29), DARK_MAT, 0, 0.028, 0.055, leg);
+    mesh(new T.SphereGeometry(0.072, 12, 10), DARK_MAT, 0, 0.075, 0.15, leg).scale.set(1, 0.72, 1.3);
+    mesh(new T.CylinderGeometry(0.078, 0.086, 0.14, 14), titanium, 0, 0.13, 0, leg); // Ankle ring
+    // Tapered calf + shin armor plate
+    mesh(new T.CylinderGeometry(0.095, 0.074, 0.36, 16), fabric, 0, 0.34, 0, leg);
+    mesh(new T.BoxGeometry(0.11, 0.24, 0.055), armor, 0, 0.33, 0.068, leg);
+    // Knee joint & contoured guard
+    mesh(new T.SphereGeometry(0.082, 14, 12), undersuit, 0, 0.52, 0.01, leg);
+    mesh(new T.BoxGeometry(0.125, 0.12, 0.06), accent, 0, 0.52, 0.072, leg);
+    // Thigh + strap
+    mesh(new T.CylinderGeometry(0.12, 0.096, 0.40, 16), fabric, 0, 0.72, 0, leg);
+    mesh(new T.TorusGeometry(0.112, 0.016, 8, 18), DARK_MAT, 0, 0.76, 0, leg).rotation.x = Math.PI / 2;
   }
 
-  // Upper body pivot (breathes & leans smoothly)
-  const torso = new T.Group(); torso.position.set(0, 0.9, 0); root.add(torso);
-  mesh(new T.BoxGeometry(0.62, 0.66, 0.34), primary, 0, 0.36, 0, torso);
-  mesh(new T.BoxGeometry(0.66, 0.14, 0.38), DARK_MAT, 0, 0.05, 0, torso); // Utility belt
-  mesh(new T.BoxGeometry(0.42, 0.28, 0.08), accent, 0, 0.44, 0.18, torso); // Chest rig
-  // Oxygen backpack
-  mesh(new T.BoxGeometry(0.44, 0.52, 0.20), metal, 0, 0.40, -0.25, torso);
-  for (const sx of [-0.12, 0.12]) {
-    mesh(new T.CylinderGeometry(0.065, 0.065, 0.42, 8), accent, sx, 0.42, -0.32, torso);
+  // Pelvis / Hips & Tactical Utility Belt
+  mesh(new T.CylinderGeometry(0.20, 0.22, 0.18, 16), undersuit, 0, 0.94, 0, root).scale.set(1.12, 1, 0.82);
+  const belt = mesh(new T.TorusGeometry(0.215, 0.032, 8, 22), DARK_MAT, 0, 0.99, 0, root);
+  belt.scale.set(1.08, 0.78, 1); belt.rotation.x = Math.PI / 2;
+  for (const bx of [-0.18, 0.18]) {
+    mesh(new T.BoxGeometry(0.09, 0.11, 0.08), mat(0x2d333d, 0.4, 0.6), bx, 0.96, 0.14, root);
   }
-  // Shoulder pauldrons
-  for (const sx of [-0.38, 0.38]) {
-    mesh(new T.SphereGeometry(0.15, 12, 10), accent, sx, 0.61, 0, torso).scale.set(1, 0.72, 1.05);
+  // Waist buckle
+  mesh(new T.BoxGeometry(0.09, 0.065, 0.05), titanium, 0, 0.99, 0.185, root);
+
+  // Upper Torso Pivot (breathing, posture, lean)
+  const torso = new T.Group(); torso.position.set(0, 1.0, 0); root.add(torso);
+  const shW = cfg.id === 'kai' ? 1.18 : 1.08;
+  // Lower tapered waist + sculpted upper chest
+  mesh(new T.CylinderGeometry(0.22 * shW, 0.18, 0.28, 18), fabric, 0, 0.14, 0, torso).scale.set(1, 1, 0.72);
+  mesh(new T.CylinderGeometry(0.255 * shW, 0.215 * shW, 0.30, 18), armor, 0, 0.38, 0, torso).scale.set(1, 1, 0.74);
+  // Contoured pectoral armor plate & glowing telemetry screen
+  mesh(new T.BoxGeometry(0.32, 0.21, 0.075), armor, 0, 0.40, 0.155, torso).rotation.x = -0.08;
+  mesh(new T.BoxGeometry(0.16, 0.095, 0.02), mat(0x0b1a28, 0.3, 0.15, cfg.visorGlow, 0.95), 0, 0.42, 0.195, torso);
+  // Shoulder harness straps
+  for (const sx of [-0.13, 0.13]) {
+    mesh(new T.BoxGeometry(0.048, 0.36, 0.28), accent, sx, 0.39, 0.01, torso);
   }
+  // Pressurized titanium neck collar ring
+  mesh(new T.TorusGeometry(0.135, 0.028, 12, 26), titanium, 0, 0.56, 0.01, torso).rotation.x = Math.PI / 2;
+  mesh(new T.CylinderGeometry(0.11, 0.13, 0.08, 16), undersuit, 0, 0.54, 0.01, torso);
 
-  // Head & helmet
-  const head = new T.Group(); head.position.set(0, 0.80, 0); torso.add(head);
-  mesh(new T.CylinderGeometry(0.16, 0.18, 0.10, 14), DARK_MAT, 0, -0.02, 0, head); // Collar ring
-  mesh(new T.SphereGeometry(0.25, 22, 16), primary, 0, 0.16, 0, head);
-  mesh(new T.BoxGeometry(0.32, 0.15, 0.13), visorMat, 0, 0.17, 0.20, head); // Curved visor glow
-  mesh(new T.SphereGeometry(0.03, 8, 8), accent, 0.25, 0.15, 0.06, head); // Ear comms node
+  // Detailed PLSS Life-Support Oxygen Backpack + Breathing Hoses
+  const pack = new T.Group(); pack.position.set(0, 0.35, -0.22); torso.add(pack);
+  mesh(new T.BoxGeometry(0.34, 0.44, 0.15), armor, 0, 0, 0, pack);
+  mesh(new T.BoxGeometry(0.26, 0.16, 0.04), titanium, 0, 0.12, -0.085, pack);
+  for (const ox of [-0.095, 0.095]) {
+    mesh(new T.CylinderGeometry(0.052, 0.052, 0.36, 14), titanium, ox, -0.02, -0.09, pack);
+    mesh(new T.SphereGeometry(0.052, 12, 8), accent, ox, 0.16, -0.09, pack);
+    // Curved side hose connecting pack to chest collar
+    const hose = mesh(new T.TorusGeometry(0.14, 0.018, 8, 18, Math.PI * 0.9), DARK_MAT, ox * 2.1, 0.14, 0.12, pack);
+    hose.rotation.y = Math.PI / 2; hose.rotation.z = -0.35;
+  }
+  const statusLed = glow(cfg.visorGlow, 0.42, 0.9); statusLed.position.set(0.11, 0.18, -0.10); pack.add(statusLed);
 
-  // Arms (pivoted at shoulders for talking gestures!)
-  const armL = new T.Group(); armL.position.set(-0.42, 0.56, 0); torso.add(armL);
-  mesh(new T.CylinderGeometry(0.088, 0.074, 0.62, 10), primary, 0, -0.28, 0, armL);
-  mesh(new T.SphereGeometry(0.075, 10, 8), DARK_MAT, 0, -0.60, 0, armL);
+  // Sculpted Human Neck, Head, Realistic Face, Eyes, Eyelids, Mouth & Hair
+  const head = new T.Group(); head.position.set(0, 0.62, 0.01); torso.add(head);
+  mesh(new T.CylinderGeometry(0.058, 0.068, 0.12, 14), plainSkin, 0, 0.01, 0, head); // Neck
 
-  const armR = new T.Group(); armR.position.set(0.42, 0.56, 0); torso.add(armR);
-  mesh(new T.CylinderGeometry(0.088, 0.074, 0.62, 10), primary, 0, -0.28, 0, armR);
-  mesh(new T.SphereGeometry(0.075, 10, 8), DARK_MAT, 0, -0.60, 0, armR);
+  const face = new T.Group(); face.position.set(0, 0.15, 0.01); head.add(face);
+  const skull = mesh(new T.SphereGeometry(0.128, 28, 22), skinMat, 0, 0, 0, face);
+  skull.scale.set(0.92, 1.09, 0.98);
+  skull.rotation.y = -Math.PI / 2; // u=0.5 centered directly forward (+Z)!
 
-  // Signature character props
+  // Sculpted 3D nose bridge & tip
+  const nose = mesh(new T.ConeGeometry(0.019, 0.052, 10), plainSkin, 0, -0.008, 0.128, face);
+  nose.rotation.x = 0.22; nose.scale.set(0.85, 1, 0.95);
+  // Subtle sculpted chin / jaw contour
+  mesh(new T.SphereGeometry(0.055, 14, 10), plainSkin, 0, -0.095, 0.078, face).scale.set(1.15, 0.68, 0.9);
+  // Ears
+  for (const ex of [-0.116, 0.116]) {
+    mesh(new T.SphereGeometry(0.025, 10, 8), plainSkin, ex, 0.0, 0.0, face).scale.set(0.45, 1.1, 0.8);
+  }
+  // 3D Expressive Eyes (sclera + iris + pupil + catchlight) & blinking eyelids
+  const scleraMat = new T.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.22, metalness: 0.0 });
+  const irisMat = new T.MeshStandardMaterial({ color: cfg.eyes, roughness: 0.2, metalness: 0.1 });
+  const eyelids = [];
+  for (const ex of [-0.043, 0.043]) {
+    mesh(new T.SphereGeometry(0.018, 12, 10), scleraMat, ex, 0.026, 0.110, face);
+    mesh(new T.SphereGeometry(0.010, 10, 8), irisMat, ex, 0.026, 0.123, face);
+    mesh(new T.SphereGeometry(0.0055, 8, 6), DARK_MAT, ex, 0.026, 0.129, face);
+    const lid = mesh(new T.SphereGeometry(0.0195, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), plainSkin, ex, 0.028, 0.111, face);
+    lid.rotation.x = -0.7; // open by default
+    eyelids.push(lid);
+  }
+  // Animated lips / mouth
+  const mouth = mesh(new T.BoxGeometry(0.052, 0.013, 0.018), lipMat, 0, -0.056, 0.116, face);
+
+  // Distinct 3D Hairstyles per character
   if (cfg.id === 'vance') {
-    // Tactical command cape strip + holographic datapad on left arm
-    mesh(new T.BoxGeometry(0.46, 0.56, 0.04), accent, 0, 0.18, -0.37, torso).rotation.x = 0.16;
-    const pad = mesh(new T.BoxGeometry(0.22, 0.03, 0.16), mat(0x162438, 0.5, 0.2, 0xff9b3d, 0.8), 0, -0.58, 0.18, armL);
+    // Swept-back dark auburn commander hair
+    mesh(new T.SphereGeometry(0.132, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat, 0, 0.022, -0.014, face).scale.set(0.98, 1.05, 1.02);
+    mesh(new T.BoxGeometry(0.16, 0.055, 0.10), hairMat, 0.02, 0.105, 0.06, face).rotation.z = -0.18;
+    mesh(new T.SphereGeometry(0.068, 14, 12), hairMat, 0, 0.02, -0.135, face).scale.set(1.2, 0.9, 0.8);
+    // Tiny earpiece comms mic boom
+    mesh(new T.BoxGeometry(0.014, 0.014, 0.09), titanium, 0.11, -0.035, 0.075, face).rotation.y = -0.45;
+  } else if (cfg.id === 'kai') {
+    // Short textured dark hair with slight quiff
+    mesh(new T.SphereGeometry(0.133, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat, 0, 0.022, -0.01, face).scale.set(0.96, 1.04, 1.0);
+    for (const [hx, hy, hz, rx] of [[-0.04, 0.125, 0.055, 0.4], [0.01, 0.132, 0.06, 0.5], [0.055, 0.12, 0.045, 0.35]]) {
+      mesh(new T.BoxGeometry(0.055, 0.045, 0.085), hairMat, hx, hy, hz, face).rotation.x = rx;
+    }
+    mesh(new T.BoxGeometry(0.022, 0.065, 0.03), titanium, -0.126, 0.01, 0.03, face); // Comms headset
+  } else {
+    // Dr. Mira Solis: sleek dark hair with low bun & framing strands + AR monocle!
+    mesh(new T.SphereGeometry(0.132, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat, 0, 0.02, -0.01, face).scale.set(0.96, 1.05, 1.02);
+    mesh(new T.SphereGeometry(0.068, 16, 12), hairMat, 0, 0.025, -0.145, face); // Low bun
+    for (const hx of [-0.095, 0.095]) {
+      mesh(new T.BoxGeometry(0.03, 0.12, 0.06), hairMat, hx, 0.02, 0.065, face);
+    }
+    // Glowing cyan AR optical monocle
+    const arLens = mesh(new T.BoxGeometry(0.044, 0.024, 0.008), mat(0x48d6ff, 0.2, 0.1, 0x48d6ff, 1.1), 0.044, 0.028, 0.138, face);
+    arLens.material.transparent = true; arLens.material.opacity = 0.65;
+  }
+
+  // Crystal-Clear Translucent Glass Bubble Helmet + Titanium Rim Frame
+  const helmetFrame = mesh(new T.TorusGeometry(0.185, 0.018, 10, 28), titanium, 0, 0.15, -0.02, head);
+  helmetFrame.rotation.y = Math.PI / 2;
+  const helmetGlass = mesh(new T.SphereGeometry(0.195, 28, 22), visorMat, 0, 0.155, 0.015, head);
+  helmetGlass.castShadow = false;
+  // Side helmet flood LEDs
+  for (const lx of [-0.19, 0.19]) {
+    mesh(new T.BoxGeometry(0.035, 0.045, 0.07), titanium, lx, 0.18, 0.06, head);
+    const hl = glow(cfg.visorGlow, 0.28, 0.8); hl.position.set(lx, 0.18, 0.10); head.add(hl);
+  }
+
+  // Two-Segment Articulated Arms (Shoulder -> Elbow -> Forearm -> Gloved Hand)
+  function buildArm(sideSign) {
+    const sh = new T.Group(); sh.position.set(sideSign * (0.285 * shW), 0.48, 0); torso.add(sh);
+    // Sculpted shoulder pauldron
+    mesh(new T.SphereGeometry(0.092, 16, 12), armor, 0, 0.01, 0, sh).scale.set(1.05, 0.88, 1.0);
+    // Upper arm
+    mesh(new T.CylinderGeometry(0.066, 0.056, 0.28, 14), fabric, 0, -0.15, 0, sh);
+    // Elbow hinge pivot
+    const elbow = new T.Group(); elbow.position.set(0, -0.30, 0); sh.add(elbow);
+    mesh(new T.SphereGeometry(0.056, 12, 10), undersuit, 0, 0, 0, elbow);
+    mesh(new T.CylinderGeometry(0.055, 0.046, 0.26, 14), armor, 0, -0.14, 0, elbow);
+    // Wrist ring + gloved hand
+    mesh(new T.TorusGeometry(0.048, 0.011, 8, 14), titanium, 0, -0.27, 0, elbow).rotation.x = Math.PI / 2;
+    mesh(new T.BoxGeometry(0.068, 0.088, 0.042), DARK_MAT, 0, -0.32, 0.01, elbow);
+    return { sh, elbow };
+  }
+  const L = buildArm(-1), R_ = buildArm(1);
+
+  // Signature Props on Articulated Forearms
+  if (cfg.id === 'vance') {
+    mesh(new T.BoxGeometry(0.40, 0.56, 0.03), accent, 0, 0.16, -0.31, torso).rotation.x = 0.14;
+    const pad = mesh(new T.BoxGeometry(0.18, 0.02, 0.13), mat(0x101c2e, 0.5, 0.2, 0xff9b3d, 0.9), 0, -0.29, 0.12, L.elbow);
     pad.rotation.x = -0.35;
   } else if (cfg.id === 'kai') {
-    // Engineer welding torch & shoulder work-light
-    const lamp = glow(0xffd166, 0.9, 0.85); lamp.position.set(-0.36, 0.78, 0.14); torso.add(lamp);
-    mesh(new T.CylinderGeometry(0.03, 0.05, 0.34, 8), metal, 0, -0.62, 0.18, armR).rotation.x = 1.4;
-    const tip = glow(0x66e8ff, 0.65, 0.8); tip.position.set(0, -0.62, 0.36); armR.add(tip);
-    mesh(new T.BoxGeometry(0.18, 0.24, 0.12), mat(0x4a3820, 0.6, 0.5), 0.26, 0.08, 0.18, torso); // Tool pouch
+    const wlamp = glow(0xffd166, 0.72, 0.85); wlamp.position.set(-0.24, 0.60, 0.15); torso.add(wlamp);
+    mesh(new T.CylinderGeometry(0.022, 0.036, 0.28, 10), titanium, 0, -0.31, 0.15, R_.elbow).rotation.x = 1.4;
+    const arcTip = glow(0x5ae6ff, 0.55, 0.9); arcTip.position.set(0, -0.31, 0.30); R_.elbow.add(arcTip);
   } else if (cfg.id === 'mira') {
-    // Recon antenna dish on backpack + wrist scanner glow
-    mesh(new T.CylinderGeometry(0.02, 0.025, 0.68, 6), metal, 0.19, 0.82, -0.26, torso);
-    const dish = glow(0x48d6ff, 0.85, 0.85); dish.position.set(0.19, 1.18, -0.26); torso.add(dish);
-    const wrist = mesh(new T.BoxGeometry(0.18, 0.04, 0.18), mat(0x102a40, 0.4, 0.2, 0x48d6ff, 1.0), 0, -0.58, 0.14, armL);
-    wrist.rotation.x = -0.4;
-    const holoOrb = glow(0x48d6ff, 0.7, 0.55); holoOrb.position.set(0, -0.46, 0.20); armL.add(holoOrb);
+    mesh(new T.CylinderGeometry(0.014, 0.02, 0.66, 8), titanium, 0.15, 0.72, -0.24, torso);
+    const dish = glow(0x48d6ff, 0.65, 0.9); dish.position.set(0.15, 1.07, -0.24); torso.add(dish);
+    const wrist = mesh(new T.BoxGeometry(0.14, 0.025, 0.13), mat(0x0b2236, 0.4, 0.2, 0x48d6ff, 1.1), 0, -0.28, 0.10, L.elbow);
+    wrist.rotation.x = -0.35;
+    const holoMini = glow(0x48d6ff, 0.52, 0.62); holoMini.position.set(0, -0.18, 0.14); L.elbow.add(holoMini);
   }
 
-  // Floating subtle interact beacon diamond above character
+  // Subtle floating diamond interaction beacon above helmet
   const marker = new T.Mesh(
-    new T.OctahedronGeometry(0.22),
-    new T.MeshBasicMaterial({ color: cfg.visorGlow, transparent: true, opacity: 0.9 })
+    new T.OctahedronGeometry(0.18),
+    new T.MeshBasicMaterial({ color: cfg.visorGlow, transparent: true, opacity: 0.88 })
   );
-  marker.position.set(0, 2.55, 0);
+  marker.position.set(0, 2.38, 0);
   root.add(marker);
 
-  // Subtle personal fill light
-  const pLight = new T.PointLight(cfg.visorGlow, 0.65, 6);
-  pLight.position.set(0, 1.8, 0.9);
+  // Soft cinematic key light on face so eyes/skin read vividly inside helmet!
+  const pLight = new T.PointLight(0xfff1de, 0.95, 5.5);
+  pLight.position.set(0.35, 1.88, 1.05);
   root.add(pLight);
 
   return {
-    ...cfg, root, torso, head, armL, armR, visorMat, marker,
-    phase: R() * Math.PI * 2,
-    baseY: root.position.y,
-    talking: false,
+    ...cfg, root, torso, head, armL: L.sh, armR: R_.sh, forearmL: L.elbow, forearmR: R_.elbow,
+    visorMat, mouth, eyelids, marker, blinkT: 1.5 + R() * 3,
+    phase: R() * Math.PI * 2, baseY: root.position.y, talking: false,
   };
 }
 
 const CREW = {
   vance: createCharacter({
-    id: 'vance', name: 'Commander Elena Vance', role: 'Mission Lead',
+    id: 'vance', name: 'Commander Elena Vance', role: 'Mission Lead', patch: 'CMD',
     x: -3.8, z: 10.2, ry: Math.PI + 0.34,
-    suitColor: 0xd9e0eb, accentColor: 0xd97925, visorGlow: 0xff9b3d,
+    suitColor: 0xd9e1ec, accentColor: 0xd97424, visorGlow: 0xff9b3d,
+    skin: '#d9a482', hair: '#3b2418', eyes: '#3e7255', lips: '#a85a50',
     badgeColor: '#ff9b3d', voiceFreq: 215,
   }),
   kai: createCharacter({
-    id: 'kai', name: 'Kai Sato', role: 'Chief Engineer',
+    id: 'kai', name: 'Kai Sato', role: 'Chief Engineer', patch: 'ENG',
     x: 4.1, z: 9.8, ry: Math.PI - 0.38,
-    suitColor: 0x3b4452, accentColor: 0xe6a82e, visorGlow: 0xffd166,
+    suitColor: 0x384150, accentColor: 0xe6a82e, visorGlow: 0xffd166,
+    skin: '#dfb18c', hair: '#181a20', eyes: '#2e2218', lips: '#9e5d4e',
     badgeColor: '#ffd166', voiceFreq: 175,
   }),
   mira: createCharacter({
-    id: 'mira', name: 'Dr. Mira Solis', role: 'Recon Specialist',
+    id: 'mira', name: 'Dr. Mira Solis', role: 'Recon Specialist', patch: 'SCI',
     x: -0.2, z: 14.3, ry: Math.PI,
-    suitColor: 0xe6f2f5, accentColor: 0x1c99a8, visorGlow: 0x48d6ff,
+    suitColor: 0xe4f1f5, accentColor: 0x1697a8, visorGlow: 0x48d6ff,
+    skin: '#ba8260', hair: '#1c1514', eyes: '#2b1e16', lips: '#8e4c44',
     badgeColor: '#48d6ff', voiceFreq: 315,
   }),
 };
 const CREW_LIST = [CREW.vance, CREW.kai, CREW.mira];
 
-// Stylized crisp inline SVG portraits matching each character's armor & visor
+// High-detail realistic SVG portraits matching each character's face, hair & glass helmet
 const PORTRAITS = {
-  vance: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c2214"/><stop offset="1" stop-color="#0d1424"/></linearGradient></defs><rect width="80" height="80" fill="url(#bgv)"/><path d="M14 80 C16 56 26 50 40 50 C54 50 64 56 66 80Z" fill="#d9e0eb"/><path d="M26 54 L54 54 L50 74 L30 74Z" fill="#d97925"/><circle cx="40" cy="34" r="18" fill="#dce3ed"/><rect x="24" y="27" width="32" height="12" rx="6" fill="#0d1f30"/><rect x="27" y="29" width="26" height="8" rx="4" fill="#ff9b3d" opacity="0.88"/><rect x="30" y="30" width="10" height="2.5" rx="1.2" fill="#fff" opacity="0.7"/><path d="M58 29 L62 29 L62 39 L58 39Z" fill="#d97925"/></svg>`,
-  kai: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2f10"/><stop offset="1" stop-color="#0d1320"/></linearGradient></defs><rect width="80" height="80" fill="url(#bgk)"/><path d="M12 80 C14 55 24 49 40 49 C56 49 66 55 68 80Z" fill="#3a4352"/><rect x="22" y="52" width="36" height="14" rx="4" fill="#e6a82e"/><circle cx="40" cy="34" r="18" fill="#465061"/><path d="M22 28 Q40 16 58 28" stroke="#e6a82e" stroke-width="5" fill="none"/><rect x="24" y="28" width="32" height="12" rx="5" fill="#181208"/><rect x="27" y="30" width="26" height="8" rx="3" fill="#ffd166" opacity="0.9"/><circle cx="20" cy="48" r="5" fill="#ffd166"/><circle cx="20" cy="48" r="9" fill="#ffd166" opacity="0.25"/></svg>`,
-  mira: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c3444"/><stop offset="1" stop-color="#081222"/></linearGradient></defs><rect width="80" height="80" fill="url(#bgm)"/><line x1="60" y1="8" x2="54" y2="48" stroke="#9eb5c9" stroke-width="2.5"/><circle cx="60" cy="8" r="4" fill="#48d6ff"/><path d="M14 80 C16 56 26 51 40 51 C54 51 64 56 66 80Z" fill="#e6f2f5"/><path d="M26 54 L40 62 L54 54 L54 78 L26 78Z" fill="#1c99a8"/><circle cx="40" cy="34" r="17.5" fill="#ebf6fa"/><rect x="24" y="27" width="32" height="13" rx="6.5" fill="#081e30"/><rect x="27" y="29.5" width="26" height="8" rx="4" fill="#48d6ff" opacity="0.92"/><rect x="30" y="31" width="9" height="2" rx="1" fill="#fff" opacity="0.85"/></svg>`,
+  vance: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c2214"/><stop offset="1" stop-color="#0b1220"/></linearGradient><radialGradient id="sv" cx="42%" cy="38%" r="58%"><stop offset="0" stop-color="#ecc0a0"/><stop offset="0.7" stop-color="#cf9670"/><stop offset="1" stop-color="#a16c4d"/></radialGradient><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="0.5" stop-color="#ff9b3d" stop-opacity="0.06"/><stop offset="1" stop-color="#0b1c30" stop-opacity="0.22"/></linearGradient></defs><rect width="80" height="80" fill="url(#bv)"/><path d="M12 80 C14 58 26 52 40 52 C54 52 66 58 68 80Z" fill="#d8e0eb"/><path d="M27 54 L53 54 L49 78 L31 78Z" fill="#d97424"/><ellipse cx="40" cy="56" rx="14" ry="5" fill="#7c8a9e"/><rect x="34" y="44" width="12" height="12" rx="4" fill="#b98360"/><path d="M22 33 C22 14 58 14 58 33 L56 44 C52 50 28 50 24 44Z" fill="#3a2316"/><ellipse cx="40" cy="35" rx="14" ry="16" fill="url(#sv)"/><path d="M25 27 Q36 14 56 26 Q49 11 32 15 Q23 19 25 27Z" fill="#462a1b"/><path d="M30 30 Q34 28 37 30" stroke="#301c11" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M43 30 Q46 28 50 30" stroke="#301c11" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="33.5" rx="2.6" ry="1.8" fill="#f5f8fa"/><circle cx="34" cy="33.5" r="1.4" fill="#346e50"/><circle cx="34.5" cy="33" r="0.5" fill="#fff"/><ellipse cx="46" cy="33.5" rx="2.6" ry="1.8" fill="#f5f8fa"/><circle cx="46" cy="33.5" r="1.4" fill="#346e50"/><circle cx="46.5" cy="33" r="0.5" fill="#fff"/><path d="M40 34 L39 40 L41.5 40.5" stroke="#9e6b4c" stroke-width="1.1" fill="none"/><path d="M36 44.5 Q40 46 44 44.5" stroke="#9e4d45" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="40" cy="34" r="21" fill="url(#hv)" stroke="#8e9fb5" stroke-width="2"/><path d="M24 23 Q34 15 44 17" stroke="#fff" stroke-width="1.6" fill="none" opacity="0.55" stroke-linecap="round"/></svg>`,
+  kai: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33280d"/><stop offset="1" stop-color="#0a101c"/></linearGradient><radialGradient id="sk" cx="42%" cy="38%" r="58%"><stop offset="0" stop-color="#f0c8a4"/><stop offset="0.7" stop-color="#d49f78"/><stop offset="1" stop-color="#a87654"/></radialGradient><linearGradient id="hk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/><stop offset="0.55" stop-color="#ffd166" stop-opacity="0.06"/><stop offset="1" stop-color="#0a1626" stop-opacity="0.22"/></linearGradient></defs><rect width="80" height="80" fill="url(#bk)"/><path d="M10 80 C12 58 24 52 40 52 C56 52 68 58 70 80Z" fill="#384150"/><path d="M23 55 L57 55 L53 78 L27 78Z" fill="#e6a82e"/><ellipse cx="40" cy="56" rx="14.5" ry="5" fill="#7c8a9e"/><rect x="33.5" y="44" width="13" height="12" rx="4" fill="#be8a64"/><ellipse cx="40" cy="35" rx="14.5" ry="15.5" fill="url(#sk)"/><path d="M25 31 Q26 14 42 15 Q56 16 55 31 Q50 22 40 22 Q29 22 25 31Z" fill="#181a22"/><path d="M30 29 Q34 27 38 29.5" stroke="#181a20" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M42 29.5 Q46 27 50 29" stroke="#181a20" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="33.5" rx="2.6" ry="1.6" fill="#f5f8fa"/><circle cx="34" cy="33.5" r="1.4" fill="#2c2017"/><circle cx="34.5" cy="33" r="0.5" fill="#fff"/><ellipse cx="46" cy="33.5" rx="2.6" ry="1.6" fill="#f5f8fa"/><circle cx="46" cy="33.5" r="1.4" fill="#2c2017"/><circle cx="46.5" cy="33" r="0.5" fill="#fff"/><path d="M40 34 L39 40 L41.8 40.5" stroke="#9e6d4d" stroke-width="1.2" fill="none"/><path d="M35.5 44.5 Q40 46.8 44.5 44.2" stroke="#8e4e42" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="40.5" rx="3" ry="1" fill="#2c241d" opacity="0.28" transform="rotate(-15 48 40.5)"/><circle cx="40" cy="34" r="21" fill="url(#hk)" stroke="#8896a8" stroke-width="2"/><path d="M24 23 Q34 15 44 17" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.52" stroke-linecap="round"/></svg>`,
+  mira: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3140"/><stop offset="1" stop-color="#081222"/></linearGradient><radialGradient id="sm" cx="42%" cy="38%" r="58%"><stop offset="0" stop-color="#d29c78"/><stop offset="0.7" stop-color="#b57d5a"/><stop offset="1" stop-color="#87583d"/></radialGradient><linearGradient id="hm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="0.5" stop-color="#48d6ff" stop-opacity="0.08"/><stop offset="1" stop-color="#081d30" stop-opacity="0.22"/></linearGradient></defs><rect width="80" height="80" fill="url(#bm)"/><line x1="61" y1="7" x2="55" y2="48" stroke="#9eb5c9" stroke-width="2"/><circle cx="61" cy="7" r="3.5" fill="#48d6ff"/><path d="M12 80 C14 58 26 52 40 52 C54 52 66 58 68 80Z" fill="#e4f1f5"/><path d="M27 54 L40 62 L53 54 L53 78 L27 78Z" fill="#1697a8"/><ellipse cx="40" cy="56" rx="14" ry="5" fill="#8296a8"/><rect x="34" y="44" width="12" height="12" rx="4" fill="#9c6a4a"/><circle cx="54" cy="37" r="6" fill="#1c1514"/><ellipse cx="40" cy="35" rx="13.8" ry="15.8" fill="url(#sm)"/><path d="M25 32 Q25 14 42 15 Q55 16 55 32 Q50 21 40 20 Q29 21 25 32Z" fill="#1c1514"/><path d="M30 30 Q34 28.2 37.5 30" stroke="#181210" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M42.5 30 Q46 28.2 50 30" stroke="#181210" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="33.5" rx="2.5" ry="1.8" fill="#f5f8fa"/><circle cx="34" cy="33.5" r="1.4" fill="#2a1c14"/><circle cx="34.5" cy="33" r="0.5" fill="#fff"/><ellipse cx="46" cy="33.5" rx="2.5" ry="1.8" fill="#f5f8fa"/><circle cx="46" cy="33.5" r="1.4" fill="#2a1c14"/><circle cx="46.5" cy="33" r="0.5" fill="#fff"/><rect x="42.5" y="31" width="7.5" height="5" rx="1.2" fill="#48d6ff" opacity="0.4" stroke="#48d6ff" stroke-width="0.9"/><path d="M40 34 L39 40 L41.5 40.5" stroke="#7c4e35" stroke-width="1.1" fill="none"/><path d="M36 44.5 Q40 46.5 44 44.5" stroke="#7f3f39" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="40" cy="34" r="21" fill="url(#hm)" stroke="#8fa4b8" stroke-width="2"/><path d="M24 23 Q34 15 44 17" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.55" stroke-linecap="round"/></svg>`,
 };
 
 // ───────────────────────────────────────────────────────────────────────────
-// 7. NEXT-GEN GALAXY ROVER (Suspension, Gimbal Cannons, Upgrades, Shield)
+// 7. LAMBORGHINI AVENTADOR SVJ HOVER-SUPERCAR (Transforming Hover-Wheels)
 // ───────────────────────────────────────────────────────────────────────────
 const car = new T.Group();
 scene.add(car);
-const bodyTilt = new T.Group(); // suspension bounce & lean wrapper
+const bodyTilt = new T.Group(); // suspension bounce & hover banking wrapper
 car.add(bodyTilt);
 
-const roverPaint = new T.MeshPhysicalMaterial({
-  color: 0xa4d914, metalness: 0.62, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06, envMap: ENV_TEX
-});
-const roverTrim = mat(0x161a24, 0.72, 0.42);
-const roverGlass = new T.MeshPhysicalMaterial({
-  color: 0x163854, metalness: 0.9, roughness: 0.05, emissive: 0x0b2640, emissiveIntensity: 0.55, envMap: ENV_TEX
-});
-const roverRim = mat(0xc8d4e6, 0.92, 0.22);
+const LIVERIES = [
+  { name: 'Verde Mantis (Lime)', hex: 0x8fd414, rim: 0x1e222b },
+  { name: 'Arancio Argos (Orange)', hex: 0xf25b1d, rim: 0x1a1c22 },
+  { name: 'Giallo Orion (Yellow)', hex: 0xf5c418, rim: 0x181a20 },
+  { name: 'Nero Nemesis (Black)', hex: 0x1b1e26, rim: 0xd4a448 },
+  { name: 'Bianco Isis (Pearl)', hex: 0xeaf0f6, rim: 0x1d222c },
+];
+let liveryIdx = 0;
 
-function slab(pts, w, m, parent = bodyTilt) {
+const roverPaint = new T.MeshPhysicalMaterial({
+  color: LIVERIES[0].hex, metalness: 0.72, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.04, envMap: ENV_TEX
+});
+const carbonMat = new T.MeshPhysicalMaterial({
+  color: 0x14171f, metalness: 0.55, roughness: 0.34, clearcoat: 0.65, clearcoatRoughness: 0.15, envMap: ENV_TEX
+});
+const roverTrim = carbonMat;
+const roverGlass = new T.MeshPhysicalMaterial({
+  color: 0x0b1624, metalness: 0.92, roughness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.02,
+  transparent: true, opacity: 0.72, envMap: ENV_TEX
+});
+const roverRim = mat(LIVERIES[0].rim, 0.88, 0.24);
+const goldEngMat = new T.MeshPhysicalMaterial({ color: 0xd8a848, metalness: 0.92, roughness: 0.22, envMap: ENV_TEX });
+const yLedMat = new T.MeshBasicMaterial({ color: 0xfff8e6 });
+const tailLedMat = new T.MeshBasicMaterial({ color: 0xff2233 });
+const hoverCoreMat = new T.MeshBasicMaterial({ color: 0x45e0ff, transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+
+function setLivery(idx) {
+  liveryIdx = ((idx % LIVERIES.length) + LIVERIES.length) % LIVERIES.length;
+  roverPaint.color.setHex(LIVERIES[liveryIdx].hex);
+  roverRim.color.setHex(LIVERIES[liveryIdx].rim);
+  return LIVERIES[liveryIdx];
+}
+
+function slab(pts, w, m, parent = bodyTilt, bev = 0.055) {
   const g = new T.ExtrudeGeometry(
     new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))),
-    { depth: w - 0.14, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelOffset: -0.07, bevelSegments: 3 }
+    { depth: w - bev * 2, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelOffset: -bev, bevelSegments: 3 }
   );
   g.rotateY(-Math.PI / 2);
-  g.translate((w - 0.14) / 2, 0, 0);
+  g.translate((w - bev * 2) / 2, 0, 0);
   return mesh(g, m, 0, 0, 0, parent);
 }
 
-// Sleek sculpted armor hull + glowing side trim
-slab([[-2.25, 0.34], [-2.2, 0.88], [-1.55, 0.96], [0.65, 0.78], [2.25, 0.44], [2.22, 0.24], [1.65, 0.18], [-1.85, 0.2]], 1.92, roverPaint);
-slab([[-1.32, 0.86], [-0.52, 1.32], [0.16, 1.28], [1.14, 0.72]], 1.44, roverGlass);
-// Interior cockpit HUD strip
-mesh(new T.BoxGeometry(0.9, 0.12, 0.2), mat(0x48d6ff, 0.2, 0.2, 0x48d6ff, 0.9), 0, 0.92, 0.55, bodyTilt);
-// Side fenders & armor ribs
-for (const sx of [-0.96, 0.96]) {
-  mesh(new T.BoxGeometry(0.22, 0.22, 3.6), roverTrim, sx, 0.48, -0.05, bodyTilt);
-  mesh(new T.BoxGeometry(0.06, 0.08, 2.8), mat(0x48d6ff, 0.2, 0.2, 0x48d6ff, 0.7), sx * 1.07, 0.56, -0.1, bodyTilt);
+// 1) Low ultra-wide Aventador wedge monocoque fuselage (x in shape maps to -z after rotateY)
+slab([
+  [-2.36, 0.28], [-2.32, 0.74], [-1.72, 0.86], [-0.88, 0.92],
+  [0.55, 0.76], [1.75, 0.56], [2.42, 0.30], [2.36, 0.16],
+  [1.82, 0.14], [-1.96, 0.14], [-2.32, 0.19]
+], 2.08, roverPaint, bodyTilt, 0.05);
+
+// 2) Dramatic faceted Aventador hood wedge & nose splitter
+slab([
+  [0.58, 0.76], [1.85, 0.53], [2.46, 0.29], [2.40, 0.21], [0.58, 0.56]
+], 1.56, roverPaint, bodyTilt, 0.04);
+// Carbon front splitter lip + twin angular front air dam intakes
+mesh(new T.BoxGeometry(2.14, 0.055, 0.42), carbonMat, 0, 0.155, 2.28, bodyTilt);
+for (const sx of [-0.68, 0.68]) {
+  mesh(new T.BoxGeometry(0.62, 0.24, 0.22), mat(0x0a0c12, 0.4, 0.8), sx, 0.28, 2.28, bodyTilt).rotation.y = sx > 0 ? -0.18 : 0.18;
+  // Carbon front intake divider fin
+  mesh(new T.BoxGeometry(0.035, 0.22, 0.24), roverPaint, sx * 0.92, 0.29, 2.30, bodyTilt).rotation.z = sx > 0 ? 0.35 : -0.35;
 }
-// Rear spoiler wing
-mesh(new T.BoxGeometry(1.9, 0.08, 0.48), roverTrim, 0, 1.22, -1.96, bodyTilt).rotation.x = 0.18;
-for (const sx of [-0.62, 0.62]) {
-  mesh(new T.BoxGeometry(0.09, 0.42, 0.28), roverTrim, sx, 1.02, -1.9, bodyTilt);
+// Front hood twin sculpted creases & Lamborghini nose badge shield
+for (const sx of [-0.36, 0.36]) {
+  const crease = mesh(new T.BoxGeometry(0.05, 0.04, 1.38), roverPaint, sx, 0.57, 1.52, bodyTilt);
+  crease.rotation.x = 0.24; crease.rotation.y = sx > 0 ? -0.14 : 0.14;
+}
+mesh(new T.CylinderGeometry(0.06, 0.04, 0.02, 5), goldEngMat, 0, 0.43, 2.15, bodyTilt).rotation.x = 0.32;
+
+// 3) Iconic raked windshield, faceted hexagonal cockpit canopy & fastback roofline
+slab([
+  [-1.08, 0.90], [-0.46, 1.15], [0.22, 1.13], [1.18, 0.68], [1.10, 0.62], [-1.06, 0.80]
+], 1.44, roverGlass, bodyTilt, 0.035);
+// Painted angular roof panel & A-pillars
+slab([
+  [-0.58, 1.145], [0.20, 1.13], [0.28, 1.07], [-0.62, 1.08]
+], 1.12, roverPaint, bodyTilt, 0.02);
+for (const sx of [-0.66, 0.66]) {
+  mesh(new T.BoxGeometry(0.065, 0.065, 1.08), carbonMat, sx, 0.92, 0.68, bodyTilt).rotation.x = 0.44;
+  // Side-view wing mirrors (sharp hexagonal pods)
+  const mir = new T.Group(); mir.position.set(sx * 1.62, 0.78, 0.62); bodyTilt.add(mir);
+  mesh(new T.BoxGeometry(0.22, 0.035, 0.06), carbonMat, sx > 0 ? -0.12 : 0.12, -0.05, 0, mir).rotation.z = sx > 0 ? 0.3 : -0.3;
+  mesh(new T.BoxGeometry(0.24, 0.09, 0.14), roverPaint, 0, 0, 0, mir);
 }
 
-// Articulated Wheels with Steering Front Hubs
-const wheels = [], frontPivots = [];
-for (const [x, z, front] of [[-1.02, 1.42, true], [1.02, 1.42, true], [-1.06, -1.36, false], [1.06, -1.36, false]]) {
-  const pivot = new T.Group(); pivot.position.set(x, 0.42, z); car.add(pivot);
-  // Suspension arm
-  mesh(new T.BoxGeometry(0.42, 0.1, 0.16), roverTrim, x > 0 ? -0.22 : 0.22, 0.06, 0, pivot);
-  const w = new T.Group(); pivot.add(w);
-  mesh(new T.CylinderGeometry(0.42, 0.42, 0.36, 22), mat(0x16181f, 0.25, 0.85), 0, 0, 0, w).rotation.z = Math.PI / 2;
-  mesh(new T.CylinderGeometry(0.24, 0.24, 0.38, 14), roverRim, 0, 0, 0, w).rotation.z = Math.PI / 2;
-  mesh(new T.BoxGeometry(0.40, 0.44, 0.08), roverPaint, 0, 0, 0, w);
-  wheels.push(w);
-  if (front) frontPivots.push(pivot);
+// Interior cockpit visible through canopy (driver silhouette + digital gauge cluster)
+mesh(new T.BoxGeometry(0.68, 0.10, 0.16), mat(0x0b1a28, 0.3, 0.2, 0x48d6ff, 1.0), -0.18, 0.82, 0.48, bodyTilt);
+mesh(new T.SphereGeometry(0.14, 14, 10), mat(0x1b202a, 0.4, 0.5), -0.26, 0.89, -0.05, bodyTilt); // Driver helmet
+mesh(new T.BoxGeometry(0.26, 0.08, 0.04), carbonMat, -0.26, 0.78, 0.34, bodyTilt).rotation.x = -0.3; // Steering yoke
+
+// 4) Massive Aventador sculpted rear haunches, scissor-door creases & angular side air intakes
+for (const sx of [-1.06, 1.06]) {
+  // Lower carbon side skirt aero blade
+  mesh(new T.BoxGeometry(0.18, 0.09, 2.75), carbonMat, sx, 0.19, 0.0, bodyTilt);
+  mesh(new T.BoxGeometry(0.03, 0.04, 2.55), mat(0x48d6ff, 0.2, 0.2, 0x48d6ff, 0.8), sx * 1.08, 0.21, 0.0, bodyTilt);
+  // Wide angular side air intake scoop behind scissor door
+  mesh(new T.BoxGeometry(0.28, 0.40, 1.25), carbonMat, sx * 0.96, 0.56, -0.58, bodyTilt).rotation.y = sx > 0 ? 0.14 : -0.14;
+  // Glowing cyan anti-gravity intake vanes inside scoop
+  for (const vy of [0.46, 0.56, 0.66]) {
+    mesh(new T.BoxGeometry(0.06, 0.025, 0.92), mat(0x103852, 0.2, 0.2, 0x48d6ff, 1.1), sx * 1.07, vy, -0.56, bodyTilt);
+  }
+  // Scissor-door diagonal crease accent
+  mesh(new T.BoxGeometry(0.03, 0.03, 1.12), carbonMat, sx * 1.01, 0.52, 0.48, bodyTilt).rotation.x = -0.22;
 }
 
-// Dual gimballed plasma cannons (recoil on shot!)
-const turret = new T.Group(); turret.position.set(0, 0.88, 0.85); bodyTilt.add(turret);
-const barrels = [];
-for (const sx of [-0.62, 0.62]) {
-  const bg = new T.Group(); bg.position.set(sx, 0.06, 0.2); turret.add(bg);
-  mesh(new T.CylinderGeometry(0.068, 0.095, 1.38, 12), roverTrim, 0, 0, 0.45, bg).rotation.x = Math.PI / 2;
-  const coil = mesh(new T.CylinderGeometry(0.085, 0.085, 0.42, 10), mat(0x3a4858, 0.7, 0.25, 0x48d6ff, 0.5), 0, 0, 0.75, bg);
-  coil.rotation.x = Math.PI / 2;
-  barrels.push({ g: bg, coil });
+// 5) Visible V12 Twin-Bank Engine Bay under Transparent Louvered Glass Deck
+const engBay = new T.Group(); engBay.position.set(0, 0.72, -1.24); bodyTilt.add(engBay);
+mesh(new T.BoxGeometry(1.06, 0.16, 1.24), mat(0x0c0e14, 0.5, 0.6), 0, 0, 0, engBay);
+for (const ex of [-0.28, 0.28]) {
+  mesh(new T.BoxGeometry(0.26, 0.14, 1.02), goldEngMat, ex, 0.10, 0, engBay).rotation.z = ex > 0 ? -0.35 : 0.35;
 }
-const muzzleLight = new T.PointLight(0x66e8ff, 0, 14);
-muzzleLight.position.set(0, 1.0, 2.3); bodyTilt.add(muzzleLight);
+mesh(new T.BoxGeometry(0.14, 0.12, 0.92), mat(0x10283c, 0.2, 0.2, 0x48d6ff, 1.3), 0, 0.12, 0, engBay); // Reactor core spine
+// Diagonal engine cover louvers (iconic Aventador slatted glass deck!)
+for (let i = 0; i < 4; i++) {
+  mesh(new T.BoxGeometry(1.12, 0.028, 0.12), carbonMat, 0, 0.24 - i * 0.03, 0.32 - i * 0.28, engBay).rotation.x = -0.18;
+}
 
-// Headlights, Taillights, Afterburners, Hover Rings
-const flames = [], tailGlows = [], hoverFlames = [];
-for (const sx of [-0.62, 0.62]) {
-  const hl = glow(0xfff4d6, 1.15, 0.95); hl.position.set(sx, 0.48, 2.28); bodyTilt.add(hl);
-  const tl = glow(0xff3848, 0.95, 0.85); tl.position.set(sx * 1.12, 0.68, -2.26); bodyTilt.add(tl);
+// 6) Signature Lamborghini Y-Shaped LED Headlights & Triple-Chevron Y-Shaped Red Taillights
+const tailGlows = [];
+for (const sx of [-1, 1]) {
+  // Front Y-DRL Headlight Cluster
+  const hlg = new T.Group(); hlg.position.set(sx * 0.76, 0.46, 2.04); hlg.rotation.y = sx * 0.22; hlg.rotation.x = 0.28; bodyTilt.add(hlg);
+  mesh(new T.BoxGeometry(0.32, 0.028, 0.06), yLedMat, 0, 0, 0, hlg);
+  mesh(new T.BoxGeometry(0.18, 0.026, 0.06), yLedMat, -sx * 0.14, 0.045, 0, hlg).rotation.z = sx * -0.58;
+  mesh(new T.BoxGeometry(0.18, 0.026, 0.06), yLedMat, -sx * 0.14, -0.045, 0, hlg).rotation.z = sx * 0.58;
+  const hl = glow(0xfff4d6, 1.1, 0.92); hl.position.set(sx * 0.76, 0.47, 2.18); bodyTilt.add(hl);
+
+  // Rear Iconic Triple-Chevron Red Taillights
+  for (let i = 0; i < 3; i++) {
+    const cx = sx * (0.50 + i * 0.18);
+    mesh(new T.BoxGeometry(0.12, 0.024, 0.04), tailLedMat, cx, 0.62, -2.35, bodyTilt).rotation.z = sx * 0.55;
+    mesh(new T.BoxGeometry(0.12, 0.024, 0.04), tailLedMat, cx, 0.55, -2.35, bodyTilt).rotation.z = sx * -0.55;
+  }
+  const tl = glow(0xff2838, 1.05, 0.9); tl.position.set(sx * 0.72, 0.59, -2.42); bodyTilt.add(tl);
   tailGlows.push(tl);
-  // Rear thruster nozzle & flame cone
-  mesh(new T.CylinderGeometry(0.18, 0.24, 0.35, 14), roverTrim, sx * 0.75, 0.48, -2.24, bodyTilt).rotation.x = Math.PI / 2;
-  const fl = mesh(new T.ConeGeometry(0.22, 1.9, 14), new T.MeshBasicMaterial({
-    color: 0x45baff, transparent: true, opacity: 0.88, blending: T.AdditiveBlending, depthWrite: false
-  }), sx * 0.75, 0.48, -3.22, bodyTilt);
+}
+
+// 7) Aggressive SVJ Swan-Neck Rear Carbon Wing & Rear Diffuser + Central Quad Exhaust Afterburners
+mesh(new T.BoxGeometry(2.18, 0.055, 0.44), carbonMat, 0, 1.16, -2.18, bodyTilt).rotation.x = 0.14;
+for (const sx of [-1.09, 1.09]) {
+  mesh(new T.BoxGeometry(0.035, 0.24, 0.52), carbonMat, sx, 1.14, -2.16, bodyTilt); // Wing endplates
+  mesh(new T.BoxGeometry(0.035, 0.20, 0.48), roverPaint, sx * 1.01, 1.14, -2.16, bodyTilt);
+}
+for (const sx of [-0.46, 0.46]) {
+  mesh(new T.BoxGeometry(0.065, 0.44, 0.28), carbonMat, sx, 0.94, -2.06, bodyTilt).rotation.x = -0.25;
+}
+// Rear diffuser strakes
+mesh(new T.BoxGeometry(2.04, 0.22, 0.28), carbonMat, 0, 0.24, -2.28, bodyTilt);
+for (const fx of [-0.75, -0.38, 0.38, 0.75]) {
+  mesh(new T.BoxGeometry(0.04, 0.26, 0.34), carbonMat, fx, 0.22, -2.34, bodyTilt);
+}
+// Central hexagonal exhaust housing + twin plasma afterburner cones
+mesh(new T.CylinderGeometry(0.32, 0.36, 0.28, 6), carbonMat, 0, 0.36, -2.36, bodyTilt).rotation.x = Math.PI / 2;
+const flames = [];
+for (const sx of [-0.14, 0.14]) {
+  mesh(new T.CylinderGeometry(0.085, 0.095, 0.32, 10), goldEngMat, sx, 0.36, -2.42, bodyTilt).rotation.x = Math.PI / 2;
+  const fl = mesh(new T.ConeGeometry(0.18, 2.2, 14), new T.MeshBasicMaterial({
+    color: 0x3ec2ff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false
+  }), sx, 0.36, -3.56, bodyTilt);
   fl.rotation.x = -Math.PI / 2; fl.castShadow = false; fl.visible = false;
   flames.push(fl);
 }
-for (const [hx, hz] of [[-0.95, 1.1], [0.95, 1.1], [-0.95, -1.1], [0.95, -1.1]]) {
-  const hf = mesh(new T.ConeGeometry(0.26, 1.1, 10), new T.MeshBasicMaterial({
-    color: 0x52e0ff, transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false
-  }), hx, -0.35, hz, bodyTilt);
+
+// 8) Transforming Multi-Spoke Y-Design Alloy Wheels -> Anti-Gravity Hover Turbines!
+const wheels = [], frontPivots = [], wheelPods = [], hoverDiscs = [], hoverFlames = [];
+for (const [x, z, front] of [[-1.08, 1.44, true], [1.08, 1.44, true], [-1.14, -1.38, false], [1.14, -1.38, false]]) {
+  const pivot = new T.Group(); pivot.position.set(x, 0.37, z); car.add(pivot);
+  const pod = new T.Group(); pivot.add(pod); // Rotates flat ±PI/2 when hovering!
+  const w = new T.Group(); pod.add(w);
+  const rad = front ? 0.37 : 0.40, wid = front ? 0.30 : 0.38;
+  // Wide low-profile Pirelli-style tire
+  mesh(new T.CylinderGeometry(rad, rad, wid, 24), mat(0x111318, 0.2, 0.88), 0, 0, 0, w).rotation.z = Math.PI / 2;
+  // Deep gloss alloy outer rim lip
+  mesh(new T.TorusGeometry(rad * 0.72, 0.028, 8, 20), roverRim, x > 0 ? wid * 0.44 : -wid * 0.44, 0, 0, w).rotation.y = Math.PI / 2;
+  // Iconic Lamborghini 5-spoke Y-alloy pattern
+  const spokeX = x > 0 ? wid * 0.38 : -wid * 0.38;
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const sp = mesh(new T.BoxGeometry(0.032, rad * 0.76, 0.045), roverRim, spokeX, Math.cos(a) * rad * 0.34, Math.sin(a) * rad * 0.34, w);
+    sp.rotation.x = a;
+  }
+  // Glowing painted brake caliper peeking inside rim
+  mesh(new T.BoxGeometry(0.08, 0.14, 0.11), mat(LIVERIES[0].hex, 0.4, 0.3), x > 0 ? wid * 0.18 : -wid * 0.18, rad * 0.28, -rad * 0.22, pod);
+  // Anti-gravity turbine glow disc on outer face (glows bright cyan when hovering flat!)
+  const discMat = hoverCoreMat.clone();
+  const disc = mesh(new T.CircleGeometry(rad * 0.72, 22), discMat, x > 0 ? wid * 0.50 : -wid * 0.50, 0, 0, pod);
+  disc.rotation.y = x > 0 ? Math.PI / 2 : -Math.PI / 2;
+  disc.castShadow = false;
+  hoverDiscs.push(disc);
+
+  // Downward anti-gravity thruster cone
+  const hf = mesh(new T.ConeGeometry(0.28, 1.15, 12), new T.MeshBasicMaterial({
+    color: 0x45e2ff, transparent: true, opacity: 0.72, blending: T.AdditiveBlending, depthWrite: false
+  }), x, -0.45, z, bodyTilt);
   hf.rotation.x = Math.PI; hf.castShadow = false; hf.visible = false;
   hoverFlames.push(hf);
+
+  wheels.push(w);
+  wheelPods.push({ pod, side: x < 0 ? 1 : -1 });
+  if (front) frontPivots.push(pivot);
 }
 
-const lamp = new T.SpotLight(0xfff2d6, 1.8, 85, 0.56, 0.65);
-lamp.position.set(0, 1.8, 1.2); lamp.target.position.set(0, 0.2, 22);
+// Underbody glowing hover halo ring visible when airborne
+const hoverWash = mesh(new T.RingGeometry(1.1, 2.35, 36), new T.MeshBasicMaterial({
+  color: 0x45d8ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+}), 0, 0.08, 0, bodyTilt);
+hoverWash.rotation.x = -Math.PI / 2; hoverWash.castShadow = false;
+
+// 9) Stealth Dual Fender Plasma Cannons (recoil on shot!)
+const turret = new T.Group(); turret.position.set(0, 0.62, 0.92); bodyTilt.add(turret);
+const barrels = [];
+for (const sx of [-0.74, 0.74]) {
+  const bg = new T.Group(); bg.position.set(sx, 0.08, 0.2); turret.add(bg);
+  mesh(new T.CylinderGeometry(0.052, 0.072, 1.18, 12), carbonMat, 0, 0, 0.42, bg).rotation.x = Math.PI / 2;
+  const coil = mesh(new T.CylinderGeometry(0.068, 0.068, 0.34, 10), mat(0x283648, 0.7, 0.22, 0x48d6ff, 0.6), 0, 0, 0.68, bg);
+  coil.rotation.x = Math.PI / 2;
+  barrels.push({ g: bg, coil });
+}
+const muzzleLight = new T.PointLight(0x66e8ff, 0, 16);
+muzzleLight.position.set(0, 0.78, 2.45); bodyTilt.add(muzzleLight);
+
+const lamp = new T.SpotLight(0xfff4dc, 2.1, 95, 0.54, 0.62);
+lamp.position.set(0, 1.25, 1.6); lamp.target.position.set(0, 0.1, 24);
 bodyTilt.add(lamp, lamp.target);
 
-// Visible energy shield bubble (flashes when hit!)
+// Animated hexagonal energy shield dome
 const shieldBubble = new T.Mesh(
-  new T.IcosahedronGeometry(2.65, 2),
+  new T.IcosahedronGeometry(2.85, 2),
   new T.MeshBasicMaterial({ color: 0x48d6ff, transparent: true, opacity: 0, wireframe: true, blending: T.AdditiveBlending, depthWrite: false })
 );
-shieldBubble.position.set(0, 0.78, 0);
+shieldBubble.position.set(0, 0.68, 0);
 car.add(shieldBubble);
 
-// Upgrade mounting visuals on rover
+// Integrated Aventador Upgrade Visuals
 const upgMeshes = { cannon: null, thruster: null, shield: null };
 function mountUpgradeVisual(type) {
   if (upgMeshes[type]) { bodyTilt.remove(upgMeshes[type]); upgMeshes[type] = null; }
   const g = new T.Group();
   if (type === 'cannon') {
-    barrels.forEach(b => { b.coil.material.emissive.setHex(0xff7722); b.coil.material.emissiveIntensity = 1.4; });
-    mesh(new T.OctahedronGeometry(0.26), mat(0xff8844, 0.6, 0.2, 0xff8844, 1.2), 0, 1.48, -0.2, g);
+    barrels.forEach(b => { b.coil.material.emissive.setHex(0xff7722); b.coil.material.emissiveIntensity = 1.6; });
+    mesh(new T.OctahedronGeometry(0.20), mat(0xff8844, 0.6, 0.2, 0xff8844, 1.3), 0, 1.28, -0.55, g);
   } else if (type === 'thruster') {
-    for (const sx of [-0.72, 0.72]) {
-      mesh(new T.CylinderGeometry(0.24, 0.30, 1.0, 12), mat(0x283548, 0.85, 0.25, 0x1680ff, 0.7), sx, 0.72, -1.9, g).rotation.x = Math.PI / 2;
+    for (const sx of [-0.54, 0.54]) {
+      mesh(new T.CylinderGeometry(0.18, 0.24, 0.78, 12), mat(0x202c3d, 0.85, 0.22, 0x1e88ff, 0.9), sx, 0.48, -2.05, g).rotation.x = Math.PI / 2;
     }
-    mesh(new T.OctahedronGeometry(0.24), mat(0x44ccff, 0.6, 0.2, 0x44ccff, 1.2), -0.46, 1.56, -1.45, g);
+    mesh(new T.OctahedronGeometry(0.19), mat(0x44ccff, 0.6, 0.2, 0x44ccff, 1.3), -0.40, 1.30, -1.6, g);
   } else if (type === 'shield') {
-    for (const sx of [-1.14, 1.14]) {
-      mesh(new T.BoxGeometry(0.12, 0.45, 1.1), mat(0x3a5f58, 0.6, 0.3, 0x4de2a8, 1.1), sx, 0.78, 0, g);
+    for (const sx of [-1.22, 1.22]) {
+      mesh(new T.BoxGeometry(0.08, 0.26, 1.45), mat(0x264b46, 0.6, 0.28, 0x4de2a8, 1.2), sx, 0.42, 0.05, g);
     }
-    mesh(new T.OctahedronGeometry(0.24), mat(0x55ff99, 0.6, 0.2, 0x55ff99, 1.2), 0.46, 1.56, -1.45, g);
+    mesh(new T.OctahedronGeometry(0.19), mat(0x55ff99, 0.6, 0.2, 0x55ff99, 1.3), 0.40, 1.30, -1.6, g);
   }
   bodyTilt.add(g);
   upgMeshes[type] = g;
@@ -1656,11 +1992,20 @@ function talkToCharacter(ch) {
             reply: [{ who: 'kai', cam: 'kai', text: 'Re-mapped the power bus! Feel that difference on the throttle and trigger.' }]
           },
           {
-            label: 'Ask about the Rover',
-            sub: 'Crew banter & secret tip',
+            label: 'Change Lambo Paint',
+            sub: 'Cycle authentic Aventador liveries',
+            act: () => {
+              const lv = setLivery(liveryIdx + 1);
+              toast(`Aventador resprayed: ${lv.name}`, 3);
+            },
+            reply: [{ who: 'kai', cam: 'rover', text: 'Fresh clearcoat flash-cured in three seconds flat! Look at that Aventador gleam under Nyx Prime!' }]
+          },
+          {
+            label: 'Ask about the Aventador',
+            sub: 'Hover tips & crew banter',
             reply: [
-              { who: 'kai', cam: 'kai', text: 'Tip? Hold Shift with E to kick hover thrusters into high arc—you can rain homing missiles right over boulder cover.' },
-              { who: 'kai', cam: 'kai', text: 'Oh, and if you clear all three parts, hang tight. That reactor signature is going to wake something huge.' }
+              { who: 'kai', cam: 'kai', text: 'Hold E and watch the Y-spoke wheels pivot flat into anti-gravity turbines! Mix Shift + E to rain missiles right over boulder cover.' },
+              { who: 'kai', cam: 'kai', text: 'Once all three reactor parts lock into that V12 bay, something huge is going to answer.' }
             ]
           }
         ]
@@ -2080,8 +2425,13 @@ function update(dt) {
     car.rotation.set(pitch, S.h, roll);
   }
   bodyTilt.position.y = lerp(bodyTilt.position.y, prevAlt > 0.2 && S.alt <= 0.05 ? -0.18 : 0, clamp(dt * 12, 0, 1));
-  wheels.forEach(w => { w.rotation.x += S.v * dt / 0.42; });
+  wheels.forEach(w => { w.rotation.x += S.v * dt / (S.alt > 0.2 ? 0.14 : 0.40); });
   frontPivots.forEach(fp => { fp.rotation.y = S.steer; });
+  const hoverMode = clamp((S.alt - 0.08) / 0.9, 0, 1);
+  wheelPods.forEach(wp => { wp.pod.rotation.z = lerp(wp.pod.rotation.z, wp.side * hoverMode * (Math.PI / 2), clamp(dt * 8, 0, 1)); });
+  hoverDiscs.forEach(d => { d.material.opacity = lerp(0.18, 0.85, hoverMode); });
+  hoverWash.material.opacity = lerp(hoverWash.material.opacity, hoverMode * 0.42, clamp(dt * 7, 0, 1));
+  hoverWash.scale.setScalar(1 + hoverMode * 0.16);
 
   // Afterburner, hover jets, dust plume
   flames.forEach(o => { o.visible = wantBoost; if (wantBoost) o.scale.y = 0.8 + R() * 0.75; });
@@ -2462,18 +2812,27 @@ let lastTime = performance.now();
   wreckGlow.material.opacity = 0.45 + 0.35 * Math.sin(now * 0.009);
   holoOutposts.forEach((m, i) => { m.visible = !S.sites[i].got; m.rotation.y += dt * 2; });
 
-  // Living crew character animations (breathing, gesturing, talking, head tracking)
+  // Realistic living crew character animations (breathing, blinking, lip-sync, elbow gestures)
   CREW_LIST.forEach(c => {
     const t = now * 0.002 + c.phase;
-    c.torso.position.y = 0.9 + Math.sin(t) * 0.018;
-    c.armL.rotation.x = c.talking ? -0.45 + Math.sin(t * 4.5) * 0.25 : Math.sin(t * 0.8) * 0.06;
-    c.armR.rotation.x = c.talking ? -0.55 + Math.cos(t * 4.2) * 0.32 : -Math.sin(t * 0.8) * 0.06;
-    c.armR.rotation.z = c.talking ? -0.18 + Math.sin(t * 3.1) * 0.14 : -0.06;
-    c.head.rotation.y = c.talking ? Math.sin(t * 2.1) * 0.18 : Math.sin(t * 0.6) * 0.22;
-    c.head.rotation.x = c.talking ? Math.sin(t * 3.8) * 0.08 : 0;
-    c.visorMat.emissiveIntensity = c.talking ? 1.2 + Math.sin(t * 8) * 0.35 : 0.72;
+    c.torso.position.y = 1.0 + Math.sin(t) * 0.014;
+    c.armL.rotation.x = c.talking ? -0.34 + Math.sin(t * 4.2) * 0.22 : -0.10 + Math.sin(t * 0.7) * 0.05;
+    c.armR.rotation.x = c.talking ? -0.40 + Math.cos(t * 3.8) * 0.26 : -0.12 - Math.sin(t * 0.7) * 0.05;
+    c.armR.rotation.z = c.talking ? -0.14 + Math.sin(t * 2.8) * 0.12 : -0.05;
+    c.forearmL.rotation.x = c.id === 'vance' || c.id === 'mira' ? -0.95 + (c.talking ? Math.sin(t * 3.5) * 0.14 : 0) : (c.talking ? -0.65 + Math.sin(t * 4.6) * 0.2 : -0.25);
+    c.forearmR.rotation.x = c.id === 'kai' ? -0.82 + Math.cos(t * 2.6) * 0.12 : (c.talking ? -0.72 + Math.cos(t * 4.1) * 0.22 : -0.22);
+    c.head.rotation.y = c.talking ? Math.sin(t * 2.0) * 0.16 : Math.sin(t * 0.55) * 0.20;
+    c.head.rotation.x = c.talking ? Math.sin(t * 3.6) * 0.06 : Math.sin(t * 0.4) * 0.03;
+    // Natural eyelid blink cycle
+    c.blinkT -= dt;
+    const blinkAmt = c.blinkT < 0.12 ? 0.05 : -0.72;
+    if (c.blinkT <= 0) c.blinkT = 2.4 + R() * 3.2;
+    c.eyelids.forEach(l => { l.rotation.x = lerp(l.rotation.x, blinkAmt, clamp(dt * 24, 0, 1)); });
+    // Talking jaw/lip articulation
+    c.mouth.scale.y = (c.talking && cutActive && typePos < typeFull.length) ? (0.9 + Math.abs(Math.sin(t * 14)) * 1.45) : 1.0;
+    c.visorMat.emissiveIntensity = c.talking ? 0.22 + Math.sin(t * 6) * 0.06 : 0.08;
     c.marker.rotation.y += dt * 2.2;
-    c.marker.position.y = 2.55 + Math.sin(t * 1.5) * 0.14;
+    c.marker.position.y = 2.38 + Math.sin(t * 1.5) * 0.12;
     c.marker.visible = !cutActive && !onTitle;
   });
 
