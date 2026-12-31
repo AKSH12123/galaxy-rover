@@ -530,6 +530,84 @@
   .upg-pip { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); }
   .upg-pip.on { background: var(--gold); }
   body.title .modal-ov, body.cutscene .modal-ov { display: none; }
+
+  /* Multiplayer nav button */
+  .nav-btn.multi { border-color: rgba(155, 130, 255, 0.55); background: rgba(42, 26, 86, 0.72); color: #d8ceff; }
+  .nav-btn.multi:hover { background: rgba(68, 44, 136, 0.9); border-color: #b8a4ff; }
+
+  /* Live Drift Meter & Score Pill */
+  #drift-hud {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 18px; border-radius: 999px;
+    background: rgba(10, 14, 28, 0.86); backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 196, 68, 0.75);
+    box-shadow: 0 0 26px rgba(255, 165, 36, 0.35);
+    display: none; align-items: center; gap: 12px; z-index: 15;
+    pointer-events: none; font-weight: 800; letter-spacing: 0.05em;
+  }
+  #drift-hud.show { display: inline-flex; }
+  #drift-hud.t2 { border-color: rgba(255, 110, 48, 0.9); box-shadow: 0 0 30px rgba(255, 100, 36, 0.5); }
+  #drift-hud.t3 { border-color: rgba(72, 224, 255, 0.95); box-shadow: 0 0 34px rgba(72, 224, 255, 0.65); }
+  #drift-label { font-size: 13px; color: #ffd166; text-transform: uppercase; }
+  #drift-hud.t2 #drift-label { color: #ff8c42; }
+  #drift-hud.t3 #drift-label { color: #5ce6ff; }
+  #drift-bar-wrap { width: 110px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
+  #drift-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd166, #ff6f2e, #48d6ff); }
+  #drift-pts { font-size: 14px; color: #fff; font-variant-numeric: tabular-nums; }
+
+  /* Floating 3D-projected remote player name tags */
+  #nametags { position: fixed; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+  .ntag {
+    position: absolute; transform: translate(-50%, -100%);
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(6, 12, 26, 0.78); border: 1px solid rgba(255,255,255,0.28);
+    font: 700 11px/1.25 inherit; color: #eef4ff; white-space: nowrap;
+    text-shadow: 0 1px 3px #000;
+  }
+  .ntag small { opacity: 0.72; font-weight: 600; margin-left: 4px; }
+  body.title #nametags, body.cutscene #nametags,
+  body.title #drift-hud, body.cutscene #drift-hud { display: none !important; }
+
+  /* Multiplayer Hub Modal */
+  .mp-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .mp-grid { grid-template-columns: 1fr; } }
+  .mp-box {
+    padding: 13px; border-radius: 14px;
+    background: rgba(14, 24, 46, 0.76); border: 1px solid rgba(130, 185, 255, 0.22);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .mp-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .mp-input {
+    flex: 1; min-width: 110px; padding: 8px 11px; border-radius: 9px;
+    border: 1px solid rgba(140, 190, 255, 0.32); background: rgba(5, 10, 22, 0.85);
+    color: #fff; font: 600 13px inherit; outline: none;
+  }
+  .mp-input:focus { border-color: var(--cyan); }
+  .mp-status { font-size: 12px; color: var(--muted); }
+  .mp-code {
+    display: inline-block; padding: 4px 10px; border-radius: 8px;
+    background: rgba(72, 214, 255, 0.16); border: 1px solid rgba(72, 214, 255, 0.45);
+    color: #7ee8ff; font: 800 14px ui-monospace, monospace; letter-spacing: 0.1em;
+  }
+  .roster-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 9px; border-radius: 8px; background: rgba(255,255,255,0.06);
+    font-size: 12px;
+  }
+  .roster-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .chat-log {
+    height: 128px; overflow-y: auto; padding: 8px; border-radius: 9px;
+    background: rgba(4, 8, 18, 0.72); border: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .chat-msg b { margin-right: 4px; }
+  .emote-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .emote-btn {
+    padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.07); color: #dce8ff; font: 600 11px inherit; cursor: pointer;
+  }
+  .emote-btn:hover { background: rgba(72, 214, 255, 0.25); border-color: var(--cyan); }
 </style>
 </head>
 <body class="title">
@@ -575,7 +653,8 @@
     <button class="nav-btn gold" id="btn-garage" type="button">🏎 GARAGE [U]</button>
   </div>
   <div class="hud-nav">
-    <button class="nav-btn save" id="btn-save" type="button">💾 SAVE GAME</button>
+    <button class="nav-btn save" id="btn-save" type="button">💾 SAVE</button>
+    <button class="nav-btn multi" id="btn-multi" type="button">👥 MULTI [N]</button>
   </div>
   <div class="perk-chip" id="perk-chip"></div>
 </div>
@@ -585,10 +664,10 @@
   <div><kbd>Space</kbd> / Click — Plasma Cannons</div>
   <div><kbd>C</kbd> / R-Click — Homing Missiles</div>
   <div><kbd>Shift</kbd> Afterburner Boost</div>
-  <div><kbd>E</kbd><kbd>Q</kbd> Hover Up / Down</div>
-  <div><kbd>B</kbd> Brake &nbsp; <kbd>F</kbd> Talk to Crew</div>
-  <div><kbd>G</kbd> Map &nbsp; <kbd>U</kbd> Garage &nbsp; <kbd>Ctrl+S</kbd> Save</div>
-  <div><kbd>Drag</kbd> Free-look &nbsp; <kbd>M</kbd> Mute</div>
+  <div><kbd>Z</kbd> / <kbd>B</kbd>+Turn — Power Drift + Turbo</div>
+  <div><kbd>E</kbd><kbd>Q</kbd> Hover Up / Down &nbsp; <kbd>F</kbd> Talk</div>
+  <div><kbd>G</kbd> Map &nbsp; <kbd>U</kbd> Garage &nbsp; <kbd>N</kbd> Multi</div>
+  <div><kbd>Ctrl+S</kbd> Save &nbsp; <kbd>M</kbd> Mute</div>
 </div>
 
 <div id="objective-pill"><span id="obj-arrow">▲</span><span id="obj-text">Base Camp</span></div>
@@ -644,6 +723,70 @@
   </div>
 </div>
 
+<div id="nametags"></div>
+
+<div id="drift-hud">
+  <span id="drift-label">DRIFT</span>
+  <div id="drift-bar-wrap"><i id="drift-bar"></i></div>
+  <span id="drift-pts">+0</span>
+</div>
+
+<!-- Multiplayer Hub Modal (P2P Online Rooms + AI Wingmen + Chat) -->
+<div id="multi-modal" class="modal-ov" role="dialog" aria-label="Multiplayer Hub">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2>Multiplayer Hub</h2>
+        <div class="modal-sub">Invite friends with a live room code (WebRTC P2P) or race &amp; fight alongside AI wingmen instantly!</div>
+      </div>
+      <div class="modal-right">
+        <span class="mp-status" id="mp-status">AI Wingmen Ready</span>
+        <button class="close-btn" id="close-multi" type="button">Close [N]</button>
+      </div>
+    </div>
+    <div class="mp-grid">
+      <div class="mp-box">
+        <div class="section-label" style="margin:0">Online Friends Room (P2P)</div>
+        <div class="mp-row">
+          <input class="mp-input" id="mp-name" maxlength="16" placeholder="Your callsign" value="Pilot">
+        </div>
+        <div class="mp-row">
+          <button class="act-btn amber" id="mp-host" type="button" style="flex:1">Create Room</button>
+          <button class="act-btn" id="mp-leave" type="button" style="flex:0.7;display:none">Disconnect</button>
+        </div>
+        <div class="mp-row" id="mp-room-row" style="display:none">
+          <span class="mp-code" id="mp-code">----</span>
+          <button class="close-btn" id="mp-copy" type="button">Copy Invite Link</button>
+        </div>
+        <div class="mp-row">
+          <input class="mp-input" id="mp-join-code" maxlength="12" placeholder="Enter friend code">
+          <button class="act-btn" id="mp-join" type="button" style="flex:0 0 100px">Join</button>
+        </div>
+        <div class="section-label" style="margin:6px 0 0">Solo / Instant Squad</div>
+        <div class="mp-row">
+          <button class="nav-btn multi" id="mp-bots" type="button">AI Wingmen: ON (3 Racers)</button>
+        </div>
+      </div>
+      <div class="mp-box">
+        <div class="section-label" style="margin:0">Active Players (<span id="mp-count">1</span>)</div>
+        <div id="mp-roster" style="display:flex;flex-direction:column;gap:5px;max-height:110px;overflow-y:auto"></div>
+        <div class="section-label" style="margin:4px 0 0">Squad Chat</div>
+        <div class="chat-log" id="mp-chat-log"></div>
+        <div class="emote-row">
+          <button class="emote-btn" data-emote="Hello crew!">👋 Hi</button>
+          <button class="emote-btn" data-emote="Race me to the outpost!">🏁 Race!</button>
+          <button class="emote-btn" data-emote="Nice drift!!">🔥 Nice drift!</button>
+          <button class="emote-btn" data-emote="Focus the boss!">🎯 Boss!</button>
+        </div>
+        <div class="mp-row">
+          <input class="mp-input" id="mp-chat-in" maxlength="80" placeholder="Send message...">
+          <button class="act-btn" id="mp-chat-send" type="button" style="flex:0 0 76px">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Cutscene Interactive Dialogue Dock -->
 <div id="cut-ui" role="dialog" aria-live="polite">
   <div class="cut-row">
@@ -678,6 +821,7 @@
   <button data-k="Space">FIRE</button>
   <button data-k="KeyC">MSL</button>
   <button data-k="ShiftLeft">BST</button>
+  <button data-k="KeyZ">DRFT</button>
   <button data-k="KeyB">BRK</button>
 </div>
 
@@ -688,7 +832,7 @@
     <p class="start-sub">Aventador Hover Edition · Nyx-7</p>
   </div>
   <div class="start-card">
-    <p id="story">Start in the Lamborghini Aventador hover-supercar, meet your realistic crew, warp to 4 alien planets on the Star Map, defeat drones and bosses, collect upgrade parts, and earn coins to buy new supercars in the Garage.</p>
+    <p id="story">Start in the Lamborghini Aventador hover-supercar, drift across 4 alien planets, play online with friends or AI wingmen, defeat bosses, collect parts, and buy new supercars with coins.</p>
     <div class="crew-tags">
       <span class="crew-tag"><b style="color:#ff9b3d">●</b>Cmdr. Vance</span>
       <span class="crew-tag"><b style="color:#ffd166">●</b>Eng. Kai Sato</span>
@@ -697,17 +841,18 @@
     <button id="go" class="primary-btn" type="button">Launch Mission</button>
     <div class="controls-grid">
       <span><kbd>WASD</kbd>Drive</span>
-      <span><kbd>Space</kbd>Fire</span>
-      <span><kbd>C</kbd>Missiles</span>
+      <span><kbd>Z/B</kbd>Drift</span>
       <span><kbd>E/Q</kbd>Hover</span>
       <span><kbd>G</kbd>Map</span>
       <span><kbd>U</kbd>Garage</span>
-      <span><kbd>F</kbd>Talk</span>
+      <span><kbd>N</kbd>Multi</span>
+      <span><kbd>Ctrl+S</kbd>Save</span>
     </div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js" defer></script>
 <script>
 (() => {
 'use strict';
@@ -1842,6 +1987,17 @@ function sfx(type, pitch = 1) {
     o.type = 'triangle'; o.frequency.setValueAtTime(pitch * (0.94 + R() * 0.12), t);
     g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.05);
+  } else if (type === 'turbo') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140 * pitch, t);
+    o.frequency.exponentialRampToValueAtTime(620 * pitch, t + 0.28);
+    g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.45);
+  } else if (type === 'chat') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(740, t); o.frequency.setValueAtTime(980, t + 0.06);
+    g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.16);
   }
 }
 $('btn-mute').onclick = () => {
@@ -2578,6 +2734,7 @@ function closeModals() {
   modalOpen = false;
   $('map-modal').classList.remove('show');
   $('garage-modal').classList.remove('show');
+  $('multi-modal').classList.remove('show');
 }
 function openMap() {
   if (cutActive || document.body.classList.contains('title')) return;
@@ -2720,6 +2877,311 @@ $('radar-wrap').onclick = () => openMap();
 $('close-map').onclick = closeModals;
 $('close-garage').onclick = closeModals;
 
+$('btn-multi').onclick = () => { if ($('multi-modal').classList.contains('show')) closeModals(); else openMulti(); };
+$('close-multi').onclick = closeModals;
+
+// ───────────────────────────────────────────────────────────────────────────
+// 10c. DRIFT SKID MARKS & MULTIPLAYER (P2P ONLINE ROOMS + AI WINGMEN RACERS)
+// ───────────────────────────────────────────────────────────────────────────
+const SKID_MAX = 150, skidMarks = [];
+let skidIdx = 0;
+const skidGeo = new T.PlaneGeometry(0.42, 0.92); skidGeo.rotateX(-Math.PI / 2);
+const skidMat = new T.MeshBasicMaterial({ color: 0x101218, transparent: true, opacity: 0.52, depthWrite: false });
+function stampSkid(x, z, yaw, colorHex = 0x101218) {
+  let m = skidMarks[skidIdx];
+  if (!m) {
+    m = new T.Mesh(skidGeo, skidMat.clone());
+    m.castShadow = false; scene.add(m); skidMarks[skidIdx] = m;
+  }
+  m.position.set(x, H(x, z) + 0.08, z);
+  m.rotation.set(0, yaw, 0);
+  m.material.color.setHex(colorHex);
+  m.material.opacity = 0.54;
+  skidIdx = (skidIdx + 1) % SKID_MAX;
+}
+
+// Sleek 3D remote hover-supercar mesh for friends & AI wingmen
+function createRemoteCar(colorHex, carId = 'aventador') {
+  const g = new T.Group();
+  const bodyM = new T.MeshPhysicalMaterial({ color: colorHex, metalness: 0.72, roughness: 0.22, clearcoat: 1.0, envMap: ENV_TEX });
+  const trimM = carbonMat;
+  // Wedge hull
+  mesh(new T.BoxGeometry(2.02, 0.44, 4.35), bodyM, 0, 0.42, 0, g);
+  mesh(new T.BoxGeometry(1.42, 0.34, 1.95), roverGlass, 0, 0.78, 0.12, g);
+  mesh(new T.BoxGeometry(2.12, 0.06, 0.42), trimM, 0, 1.08, -2.02, g).rotation.x = 0.14;
+  // Y-LED lights
+  for (const sx of [-0.72, 0.72]) {
+    const fl = glow(0xfff4d6, 0.85, 0.85); fl.position.set(sx, 0.44, 2.25); g.add(fl);
+    const tl = glow(0xff2838, 0.85, 0.85); tl.position.set(sx, 0.54, -2.25); g.add(tl);
+    mesh(new T.CylinderGeometry(0.35, 0.35, 0.28, 16), trimM, sx * 1.38, 0.35, 1.32, g).rotation.z = Math.PI / 2;
+    mesh(new T.CylinderGeometry(0.38, 0.38, 0.34, 16), trimM, sx * 1.44, 0.38, -1.32, g).rotation.z = Math.PI / 2;
+  }
+  const boostFl = mesh(new T.ConeGeometry(0.24, 1.8, 12), new T.MeshBasicMaterial({
+    color: 0x45c8ff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false
+  }), 0, 0.4, -3.15, g);
+  boostFl.rotation.x = -Math.PI / 2; boostFl.castShadow = false; boostFl.visible = false;
+  if (carId === 'hyperjet') {
+    for (const sx of [-1, 1]) mesh(new T.TorusGeometry(0.45, 0.04, 6, 18), mat(0xffd166, 0.5, 0.2, 0xffd166, 1.2), sx * 1.15, 0.46, -2.1, g);
+  }
+  scene.add(g);
+  return { g, bodyM, boostFl };
+}
+
+// AI Wingmen / Rival Racers (instant fun even when playing solo!)
+let aiEnabled = true;
+const AI_SPECS = [
+  { id: 'ai-1', name: 'Ace-Viper', carId: 'viper', color: 0xe63946, ang: 0.4, r: 28, spd: 0.52, cd: 1.5, score: 0 },
+  { id: 'ai-2', name: 'DriftQueen', carId: 'bugatti', color: 0x3b82f6, ang: 2.5, r: 44, spd: 0.44, cd: 1.8, score: 0 },
+  { id: 'ai-3', name: 'NovaBolt', carId: 'hyperjet', color: 0xf4c430, ang: 4.6, r: 62, spd: 0.38, cd: 2.1, score: 0 },
+];
+const aiCars = AI_SPECS.map(sp => {
+  const meshObj = createRemoteCar(sp.color, sp.carId);
+  return { ...sp, ...meshObj, x: Math.cos(sp.ang) * sp.r, z: Math.sin(sp.ang) * sp.r, y: 0, h: 0, alt: 0, drifting: true, driftYaw: 0.35 };
+});
+
+// P2P WebRTC Multiplayer State (PeerJS)
+let peer = null, roomCode = null, isHost = false, mpConns = new Map(), remotePeers = new Map();
+let mpSendTimer = 0, totalDriftScore = 0;
+
+function myCallsign() {
+  const el = $('mp-name');
+  return ((el && el.value.trim()) || 'Pilot').slice(0, 16);
+}
+function addChatMsg(sender, text, color = '#7ee8ff') {
+  const log = $('mp-chat-log'); if (!log) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  div.innerHTML = `<b style="color:${color}">${escapeHtml(sender)}:</b><span>${escapeHtml(text)}</span>`;
+  log.appendChild(div);
+  while (log.children.length > 40) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function sendChat(text) {
+  const msg = String(text || '').trim().slice(0, 80); if (!msg) return;
+  const me = myCallsign();
+  addChatMsg(me, msg, '#8af8cb');
+  sfx('chat');
+  broadcastMP({ t: 'chat', name: me, text: msg });
+  if (aiEnabled && R() < 0.85) {
+    const bot = AI_SPECS[Math.floor(R() * AI_SPECS.length)];
+    const replies = ['Roger that! Drifting behind you!', 'On your wing, pilot!', 'See you at the next outpost!', 'Nice line around that crater!'];
+    setTimeout(() => addChatMsg(bot.name, replies[Math.floor(R() * replies.length)], '#' + bot.color.toString(16).padStart(6, '0')), 700 + R() * 800);
+  }
+}
+function setMpStatus(txt) { const el = $('mp-status'); if (el) el.textContent = txt; }
+function broadcastMP(data) {
+  mpConns.forEach(c => { try { if (c.open) c.send(data); } catch (e) {} });
+}
+function disconnectMP() {
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  mpConns.clear();
+  remotePeers.forEach(rp => scene.remove(rp.g));
+  remotePeers.clear();
+  roomCode = null; isHost = false;
+  if ($('mp-room-row')) $('mp-room-row').style.display = 'none';
+  if ($('mp-leave')) $('mp-leave').style.display = 'none';
+  setMpStatus(aiEnabled ? 'AI Wingmen Active' : 'Offline');
+  renderRoster();
+}
+function handlePeerData(conn, data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.t === 'chat') {
+    addChatMsg(data.name || 'Friend', data.text || '', '#ffd166');
+    sfx('chat');
+    if (isHost) mpConns.forEach((c, id) => { if (id !== conn.peer && c.open) try { c.send(data); } catch (e) {} });
+  } else if (data.t === 'state') {
+    const pid = data.id || conn.peer;
+    let rp = remotePeers.get(pid);
+    if (!rp) {
+      const built = createRemoteCar(data.col || 0x48d6ff, data.carId || 'aventador');
+      rp = { id: pid, ...built, name: data.name || 'Friend', planet: data.planet || 'nyx7', x: data.x || 0, y: data.y || 0, z: data.z || 0, h: data.h || 0, driftYaw: data.driftYaw || 0, boost: !!data.boost, score: data.score || 0, lastSeen: performance.now() };
+      remotePeers.set(pid, rp);
+      addChatMsg('System', `${rp.name} joined the squad!`, '#d8ceff');
+    }
+    Object.assign(rp, {
+      name: data.name || rp.name, planet: data.planet || rp.planet,
+      x: data.x || 0, y: data.y || 0, z: data.z || 0, h: data.h || 0,
+      driftYaw: data.driftYaw || 0, boost: !!data.boost, score: data.score || 0,
+      lastSeen: performance.now(),
+    });
+    if (isHost) mpConns.forEach((c, id) => { if (id !== conn.peer && c.open) try { c.send(data); } catch (e) {} });
+  } else if (data.t === 'shot' && data.planet === activePlanetId) {
+    fireProjectile(V(data.x, data.y, data.z), V(data.dx, data.dy, data.dz), true, 1, false, null);
+  }
+}
+function wireConn(conn) {
+  conn.on('open', () => {
+    mpConns.set(conn.peer, conn);
+    setMpStatus(`Connected (${mpConns.size} friend${mpConns.size === 1 ? '' : 's'})`);
+    if ($('mp-leave')) $('mp-leave').style.display = 'inline-block';
+    addChatMsg('System', 'Friend link established!', '#61f5be');
+    renderRoster();
+  });
+  conn.on('data', d => handlePeerData(conn, d));
+  conn.on('close', () => {
+    mpConns.delete(conn.peer);
+    const rp = remotePeers.get(conn.peer);
+    if (rp) { scene.remove(rp.g); remotePeers.delete(conn.peer); }
+    setMpStatus(mpConns.size ? `Connected (${mpConns.size})` : 'Waiting for friends…');
+    renderRoster();
+  });
+}
+function hostRoom() {
+  if (typeof Peer === 'undefined') { setMpStatus('PeerJS unavailable offline — AI Wingmen ready!'); return; }
+  disconnectMP();
+  const code = 'GR-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  roomCode = code; isHost = true;
+  setMpStatus('Creating room…');
+  try {
+    peer = new Peer('galaxyrover-' + code.toLowerCase());
+    peer.on('open', () => {
+      if ($('mp-code')) $('mp-code').textContent = code;
+      if ($('mp-room-row')) $('mp-room-row').style.display = 'flex';
+      if ($('mp-leave')) $('mp-leave').style.display = 'inline-block';
+      setMpStatus('Room Open — Share Code!');
+      addChatMsg('System', `Room ${code} created! Share the invite link.`, '#8af8cb');
+    });
+    peer.on('connection', wireConn);
+    peer.on('error', e => setMpStatus('Room error: ' + (e.type || 'network')));
+  } catch (e) { setMpStatus('Could not start P2P room.'); }
+}
+function joinRoom(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) { setMpStatus('Enter a room code first.'); return; }
+  if (typeof Peer === 'undefined') { setMpStatus('PeerJS unavailable offline — AI Wingmen ready!'); return; }
+  disconnectMP();
+  roomCode = code; isHost = false;
+  setMpStatus(`Joining ${code}…`);
+  try {
+    peer = new Peer();
+    peer.on('open', () => {
+      const conn = peer.connect('galaxyrover-' + code.toLowerCase(), { reliable: false });
+      wireConn(conn);
+      if ($('mp-code')) $('mp-code').textContent = code;
+      if ($('mp-room-row')) $('mp-room-row').style.display = 'flex';
+    });
+    peer.on('error', e => setMpStatus('Join failed: ' + (e.type || 'not found')));
+  } catch (e) { setMpStatus('Could not join room.'); }
+}
+function renderRoster() {
+  const el = $('mp-roster'); if (!el) return;
+  el.innerHTML = '';
+  const list = [{ name: myCallsign() + ' (You)', car: currentCar().name, col: '#' + currentCar().paint.toString(16).padStart(6, '0'), score: totalDriftScore }];
+  remotePeers.forEach(rp => list.push({ name: rp.name + ' (Friend)', car: rp.planet, col: '#48d6ff', score: rp.score || 0 }));
+  if (aiEnabled) aiCars.forEach(b => list.push({ name: b.name + ' (AI)', car: b.carId, col: '#' + b.color.toString(16).padStart(6, '0'), score: b.score }));
+  list.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'roster-item';
+    row.innerHTML = `<span><i class="roster-dot" style="background:${p.col}"></i><b>${escapeHtml(p.name)}</b></span><span style="color:var(--muted)">${p.car} · ${Math.round(p.score)} pts</span>`;
+    el.appendChild(row);
+  });
+  if ($('mp-count')) $('mp-count').textContent = String(list.length);
+}
+function openMulti() {
+  if (cutActive || document.body.classList.contains('title')) return;
+  closeModals(); modalOpen = true;
+  for (const k in K) K[k] = 0;
+  renderRoster();
+  $('multi-modal').classList.add('show');
+}
+$('mp-host').onclick = hostRoom;
+$('mp-join').onclick = () => joinRoom($('mp-join-code').value);
+$('mp-leave').onclick = disconnectMP;
+$('mp-copy').onclick = () => {
+  const url = `${location.origin}${location.pathname}?room=${roomCode || ''}`;
+  try { navigator.clipboard.writeText(url); toast('Invite link copied!', 2.5); } catch (e) { toast(`Share code: ${roomCode}`, 3.5); }
+};
+$('mp-bots').onclick = () => {
+  aiEnabled = !aiEnabled;
+  aiCars.forEach(b => { b.g.visible = aiEnabled; });
+  $('mp-bots').textContent = aiEnabled ? 'AI Wingmen: ON (3 Racers)' : 'AI Wingmen: OFF';
+  renderRoster();
+};
+$('mp-chat-send').onclick = () => { sendChat($('mp-chat-in').value); $('mp-chat-in').value = ''; };
+document.querySelectorAll('.emote-btn').forEach(b => { b.onclick = () => sendChat(b.dataset.emote); });
+addChatMsg('Ace-Viper', 'Squad online! Hold Z or B while turning to drift & charge turbo!', '#e63946');
+try {
+  const rq = new URLSearchParams(location.search).get('room');
+  if (rq) { $('mp-join-code').value = rq; setMpStatus(`Room ${rq} ready — launch & press Join!`); }
+} catch (e) {}
+
+function updateMultiplayer(dt, now) {
+  // Update AI Wingmen Racers (drive smoothly, drift with smoke, shoot nearby drones!)
+  const p = car.position;
+  aiCars.forEach(b => {
+    b.g.visible = aiEnabled;
+    if (!aiEnabled) return;
+    b.ang += dt * b.spd;
+    const tx = p.x * 0.35 + Math.cos(b.ang) * b.r;
+    const tz = p.z * 0.35 + Math.sin(b.ang) * b.r;
+    const nx = lerp(b.x, tx, clamp(dt * 1.4, 0, 1));
+    const nz = lerp(b.z, tz, clamp(dt * 1.4, 0, 1));
+    b.h = Math.atan2(nx - b.x, nz - b.z);
+    b.x = nx; b.z = nz;
+    b.y = H(b.x, b.z);
+    b.g.position.set(b.x, b.y, b.z);
+    b.g.rotation.set(0, b.h + 0.28, -0.08); // permanent sporty drift lean!
+    b.boostFl.visible = Math.sin(now * 0.004 + b.r) > 0.35;
+    b.score += dt * 12;
+    if (R() < 0.28) {
+      const smk = glow(0x9ab0c8, 1.1, 0.32);
+      smk.position.set(b.x - Math.sin(b.h) * 2.2, b.y + 0.4, b.z - Math.cos(b.h) * 2.2);
+      scene.add(smk); sparks.push({ s: smk, v: V(0, 1.4, 0), t: 0.45, maxT: 0.45 });
+    }
+    // Assist player by shooting nearby drones!
+    b.cd -= dt;
+    if (b.cd <= 0 && S && S.on && enemies.length) {
+      const target = enemies.find(e => e.hp > 0 && Math.hypot(e.g.position.x - b.x, e.g.position.z - b.z) < 75);
+      if (target) {
+        b.cd = 2.6 + R() * 1.4;
+        const from = V(b.x, b.y + 1.1, b.z);
+        fireProjectile(from, target.g.position.clone().sub(from).normalize(), true, 0.7, false, null);
+      }
+    }
+  });
+
+  // Update P2P friend cars
+  remotePeers.forEach((rp, id) => {
+    const visible = rp.planet === activePlanetId;
+    rp.g.visible = visible;
+    rp.g.position.lerp(V(rp.x, rp.y, rp.z), clamp(dt * 12, 0, 1));
+    rp.g.rotation.set(0, rp.h + (rp.driftYaw || 0), 0);
+    rp.boostFl.visible = !!rp.boost;
+    if (now - rp.lastSeen > 12000) { scene.remove(rp.g); remotePeers.delete(id); renderRoster(); }
+  });
+
+  // Broadcast own state at ~18 Hz when connected
+  if (mpConns.size > 0 && S && S.on) {
+    mpSendTimer -= dt;
+    if (mpSendTimer <= 0) {
+      mpSendTimer = 0.055;
+      broadcastMP({
+        t: 'state', name: myCallsign(), planet: activePlanetId, carId: PROG.activeCar, col: currentCar().paint,
+        x: p.x, y: p.y, z: p.z, h: S.h, driftYaw: S.driftYaw || 0,
+        boost: !!(K.ShiftLeft || K.ShiftRight) || (S.driftTurbo || 0) > 0, score: totalDriftScore,
+      });
+    }
+  }
+
+  // Project overhead 2D name tags onto screen
+  const nt = $('nametags');
+  if (!nt || cutActive || document.body.classList.contains('title')) return;
+  const tags = [];
+  if (aiEnabled) aiCars.forEach(b => tags.push({ name: b.name, pos: V(b.x, b.y + 2.4, b.z), col: '#' + b.color.toString(16).padStart(6, '0'), dist: Math.round(Math.hypot(b.x - p.x, b.z - p.z)) }));
+  remotePeers.forEach(rp => { if (rp.planet === activePlanetId) tags.push({ name: rp.name, pos: V(rp.x, rp.y + 2.4, rp.z), col: '#48d6ff', dist: Math.round(Math.hypot(rp.x - p.x, rp.z - p.z)) }); });
+  nt.innerHTML = tags.map(tg => {
+    if (tg.dist > 220) return '';
+    const pr = tg.pos.project(cam);
+    if (pr.z >= 1) return '';
+    const sx = (pr.x * 0.5 + 0.5) * innerWidth, sy = (-pr.y * 0.5 + 0.5) * innerHeight;
+    if (sx < -40 || sx > innerWidth + 40 || sy < -40 || sy > innerHeight + 40) return '';
+    return `<div class="ntag" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px;border-color:${tg.col}">${escapeHtml(tg.name)}<small>${tg.dist}m</small></div>`;
+  }).join('');
+}
+
 // ───────────────────────────────────────────────────────────────────────────
 // 11. GAME STATE, RESET & INPUT
 // ───────────────────────────────────────────────────────────────────────────
@@ -2751,6 +3213,7 @@ function reset() {
     shield: baseMaxSh, maxShield: baseMaxSh, shieldRegen: 7.5 + (PROG.upg.shield || 0) * 1.4, shieldDelay: 0,
     boostFuel: 100, boostFuelMax: 100, boost: baseBoost, boostMult: 1,
     carSpeedMult: c.speedMult * (1 + (PROG.upg.speed || 0) * 0.10),
+    drifting: false, driftYaw: 0, driftDir: 0, driftCharge: 0, driftScore: 0, driftTurbo: 0,
     cd: 0, fireRateMult: 1, dmg: baseDmg, critChance: 0.1,
     missileCd: 0, missileCdMax: 6.0,
     parts: 0, perks: [], shake: 0, hitStop: 0, recoilIdx: 0,
@@ -2815,13 +3278,20 @@ addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && !document.body.classList.contains('title')) {
     e.preventDefault(); manualSave(); return;
   }
-  if (e.code === 'KeyM') { $('btn-mute').click(); return; }
   if (e.code === 'Escape' && modalOpen) { closeModals(); return; }
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+    if (e.code === 'Enter' && e.target.id === 'mp-chat-in') { sendChat(e.target.value); e.target.value = ''; }
+    return;
+  }
+  if (e.code === 'KeyM') { $('btn-mute').click(); return; }
   if (e.code === 'KeyG' && !cutActive && !document.body.classList.contains('title')) {
     e.preventDefault(); $('btn-map').click(); return;
   }
   if (e.code === 'KeyU' && !cutActive && !document.body.classList.contains('title')) {
     e.preventDefault(); $('btn-garage').click(); return;
+  }
+  if (e.code === 'KeyN' && !cutActive && !document.body.classList.contains('title')) {
+    e.preventDefault(); $('btn-multi').click(); return;
   }
   if (modalOpen) return;
   if (cutActive) {
@@ -2986,8 +3456,46 @@ function update(dt) {
   const turn = (K.KeyA || K.ArrowLeft ? 1 : 0) - (K.KeyD || K.ArrowRight ? 1 : 0);
   const lift = (K.KeyE ? 1 : 0) - (K.KeyQ ? 1 : 0);
   const wantBoost = !!(K.ShiftLeft || K.ShiftRight) && (S.free || S.boostFuel > 2);
+  const wantDrift = !!(K.KeyZ || (K.KeyB && Math.abs(turn) > 0)) && Math.abs(S.v) > 6.5 && S.alt < 0.85;
+  const wasDrifting = S.drifting;
+  S.drifting = wantDrift;
 
-  if (wantBoost) {
+  if (wantDrift) {
+    if (Math.abs(turn) > 0) S.driftDir = turn;
+    else if (!S.driftDir) S.driftDir = 1;
+    S.driftCharge = Math.min(3.2, S.driftCharge + dt * (1.1 + Math.abs(turn) * 0.6));
+    S.driftScore += Math.abs(S.v) * dt * 16 * (1 + S.driftCharge * 0.45);
+    S.driftYaw = lerp(S.driftYaw, S.driftDir * 0.56, clamp(dt * 8.0, 0, 1));
+  } else {
+    if (wasDrifting && S.driftCharge >= 0.38) {
+      const tier = S.driftCharge >= 2.0 ? 3 : (S.driftCharge >= 1.1 ? 2 : 1);
+      S.driftTurbo = tier === 3 ? 1.55 : (tier === 2 ? 1.0 : 0.65);
+      const pts = Math.round(S.driftScore);
+      totalDriftScore += pts;
+      const coinBonus = tier * 6 + Math.min(18, Math.floor(pts / 200));
+      addCoins(coinBonus);
+      S.shake = Math.max(S.shake, 0.22 + tier * 0.08);
+      sfx('turbo', tier === 3 ? 1.35 : (tier === 2 ? 1.1 : 0.9));
+      toast(`${tier === 3 ? 'ULTRA' : tier === 2 ? 'SUPER' : 'MINI'} DRIFT TURBO! +${pts} pts · +${coinBonus} coins`, 2.6);
+    }
+    S.driftDir = 0; S.driftCharge = 0; S.driftScore = 0;
+    S.driftYaw = lerp(S.driftYaw, 0, clamp(dt * 9.0, 0, 1));
+  }
+  S.driftTurbo = Math.max(0, S.driftTurbo - dt);
+
+  const dh = $('drift-hud');
+  if (dh) {
+    if (S.drifting) {
+      const tier = S.driftCharge >= 2.0 ? 3 : (S.driftCharge >= 1.1 ? 2 : 1);
+      dh.className = 'show' + (tier > 1 ? ' t' + tier : '');
+      $('drift-label').textContent = tier === 3 ? 'ULTRA DRIFT!' : (tier === 2 ? 'SUPER DRIFT' : 'DRIFT');
+      $('drift-bar').style.width = clamp(S.driftCharge / 2.4 * 100, 0, 100) + '%';
+      $('drift-pts').textContent = '+' + Math.round(S.driftScore).toLocaleString('en-US');
+    } else dh.className = '';
+  }
+
+  const turboActive = wantBoost || S.driftTurbo > 0;
+  if (wantBoost && S.driftTurbo <= 0) {
     S.boostFuel = S.free ? S.boostFuelMax : Math.max(0, S.boostFuel - dt * 28);
   } else {
     S.boostFuel = Math.min(S.boostFuelMax, S.boostFuel + dt * 20);
@@ -2995,18 +3503,20 @@ function update(dt) {
 
   const power = (S.boost / 30) * S.boostMult * (S.carSpeedMult || 1);
   S.v += fwd * (S.free && fwd > 0 ? 75 + Math.max(0, S.v) * 2.2 : 36 * power) * dt;
-  if (wantBoost) S.v += (S.free ? 95 + Math.max(0, S.v) * 2.8 : 44 * power) * dt;
-  if (K.KeyB) S.v *= Math.pow(0.025, dt);
-  else if (!fwd && !wantBoost) S.v *= Math.pow(0.18, dt);
-  else S.v *= Math.pow(0.82, dt);
+  if (turboActive) S.v += (S.free ? 95 + Math.max(0, S.v) * 2.8 : (S.driftTurbo > 0 ? 64 : 44) * power) * dt;
+  if (K.KeyB && !wantDrift) S.v *= Math.pow(0.025, dt);
+  else if (!fwd && !turboActive && !wantDrift) S.v *= Math.pow(0.18, dt);
+  else S.v *= Math.pow(wantDrift ? 0.84 : 0.82, dt);
 
   const sm = S.carSpeedMult || 1;
-  const top = (S.free ? (wantBoost ? 1234567 : 1000000) : (wantBoost ? 480 * S.boostMult * sm : 210 * sm)) / 3.6;
-  S.v = clamp(S.v, -16, wantBoost ? top : Math.max(top, S.v * Math.pow(0.03, dt)));
+  const top = (S.free ? (turboActive ? 1234567 : 1000000) : (turboActive ? 500 * S.boostMult * sm : 210 * sm)) / 3.6;
+  S.v = clamp(S.v, -16, turboActive ? top : Math.max(top, S.v * Math.pow(0.03, dt)));
 
-  // Smooth steering visual & heading
-  S.steer = lerp(S.steer, turn * 0.42, clamp(dt * 12, 0, 1));
-  S.h += turn * dt * 2.15 * (S.alt > 0.1 ? 1 : clamp(S.v / 8, -1, 1)) / (1 + Math.abs(S.v) / 48);
+  // Smooth steering visual & heading (sharper agile turn-in while drifting!)
+  const steerVis = wantDrift ? -S.driftDir * 0.36 + turn * 0.25 : turn * 0.42;
+  S.steer = lerp(S.steer, steerVis, clamp(dt * 12, 0, 1));
+  const turnMult = wantDrift ? 1.48 : 1.0;
+  S.h += turn * dt * 2.15 * turnMult * (S.alt > 0.1 ? 1 : clamp(S.v / 8, -1, 1)) / (1 + Math.abs(S.v) / 48);
 
   const fw = V(Math.sin(S.h), 0, Math.cos(S.h));
   const side = V(fw.z, 0, -fw.x);
@@ -3044,12 +3554,30 @@ function update(dt) {
   p.y = H(p.x, p.z) + S.alt;
 
   car.rotation.order = 'YXZ';
+  const bodyYaw = S.h + S.driftYaw;
   if (S.alt > 0.1) {
-    car.rotation.set(-lift * 0.2, S.h, -turn * 0.16);
+    car.rotation.set(-lift * 0.2, bodyYaw, -turn * 0.16);
   } else {
     const pitch = -Math.atan((H(p.x + fw.x * 2, p.z + fw.z * 2) - H(p.x - fw.x * 2, p.z - fw.z * 2)) / 4);
-    const roll = Math.atan((H(p.x + side.x, p.z + side.z) - H(p.x - side.x, p.z - side.z)) / 2) - turn * clamp(Math.abs(S.v) / 38, 0, 0.14);
-    car.rotation.set(pitch, S.h, roll);
+    const roll = Math.atan((H(p.x + side.x, p.z + side.z) - H(p.x - side.x, p.z - side.z)) / 2) - turn * clamp(Math.abs(S.v) / 38, 0, 0.14) - S.driftYaw * 0.16;
+    car.rotation.set(pitch, bodyYaw, roll);
+  }
+  // Stamp persistent tire skid marks & colored drift smoke/sparks from both rear tires!
+  if (wantDrift && S.alt < 0.3) {
+    const sinB = Math.sin(bodyYaw), cosB = Math.cos(bodyYaw);
+    const rxB = cosB, rzB = -sinB;
+    const sparkCol = S.driftCharge >= 2.2 ? 0x48e0ff : (S.driftCharge >= 1.25 ? 0xff7b29 : 0xffd166);
+    for (const sx of [-1.06, 1.06]) {
+      const tx = p.x - sinB * 1.4 + rxB * sx;
+      const tz = p.z - cosB * 1.4 + rzB * sx;
+      stampSkid(tx, tz, bodyYaw);
+      if (R() < 0.85) {
+        const smk = glow(sparkCol, 1.0 + R() * 0.9, 0.65);
+        smk.position.set(tx, p.y + 0.25, tz);
+        scene.add(smk);
+        sparks.push({ s: smk, v: V((R() - 0.5) * 3, 2.0 + R() * 2.5, (R() - 0.5) * 3), t: 0.48, maxT: 0.48 });
+      }
+    }
   }
   bodyTilt.position.y = lerp(bodyTilt.position.y, prevAlt > 0.2 && S.alt <= 0.05 ? -0.18 : 0, clamp(dt * 12, 0, 1));
   wheels.forEach(w => { w.rotation.x += S.v * dt / (S.alt > 0.2 ? 0.14 : 0.40); });
@@ -3061,7 +3589,7 @@ function update(dt) {
   hoverWash.scale.setScalar(1 + hoverMode * 0.16);
 
   // Afterburner, hover jets, dust plume
-  flames.forEach(o => { o.visible = wantBoost; if (wantBoost) o.scale.y = 0.8 + R() * 0.75; });
+  flames.forEach(o => { o.visible = turboActive; if (turboActive) o.scale.y = 0.8 + R() * 0.85; });
   tailGlows.forEach(t => { t.scale.setScalar(K.KeyB || fwd < 0 ? 1.55 : 0.9); });
   hoverFlames.forEach(h => { h.visible = S.alt > 0.12 || lift > 0; if (h.visible) h.scale.y = 0.7 + R() * 0.5; });
   if (S.alt < 0.6 && Math.abs(S.v) > 8 && R() < 0.65) {
@@ -3362,8 +3890,10 @@ function renderHUD() {
   };
   // Base camp crew dot
   plot(0, 11, '#48d6ff', 7, true);
+  if (aiEnabled) aiCars.forEach(b => plot(b.x, b.z, '#' + b.color.toString(16).padStart(6, '0'), 5));
+  remotePeers.forEach(rp => { if (rp.planet === activePlanetId) plot(rp.x, rp.z, '#c4a8ff', 6); });
   S.sites.forEach(s => { if (!s.got) plot(s.x, s.z, '#' + s.c.toString(16).padStart(6, '0'), 9); });
-  pickups.forEach(pk => plot(pk.o.position.x, pk.o.position.z, pk.kind === 'hp' ? '#4de2a8' : '#48d6ff', 4));
+  pickups.forEach(pk => plot(pk.o.position.x, pk.o.position.z, pk.kind === 'coin' ? '#ffd166' : (pk.kind === 'hp' ? '#4de2a8' : '#48d6ff'), pk.kind === 'coin' ? 5 : 4));
   enemies.forEach(e => plot(e.g.position.x, e.g.position.z, e.boss ? '#ff2942' : (e.heavy ? '#ff8822' : '#ff5566'), e.boss ? 12 : 4.5));
   g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 5, 0, Math.PI * 2); g.fill();
 }
@@ -3479,8 +4009,13 @@ let lastTime = performance.now();
   if (S.on && !cutActive && !modalOpen) {
     onTitle = false;
     update(dt);
+    updateMultiplayer(dt, now);
     renderHUD();
     if (toastTimer > 0 && (toastTimer -= dt) <= 0) $('msg').classList.remove('show');
+  }
+  for (let i = 0; i < skidMarks.length; i++) {
+    const sk = skidMarks[i];
+    if (sk && sk.material.opacity > 0) sk.material.opacity = Math.max(0, sk.material.opacity - dt * 0.04);
   }
 
   // Particles & shockwave rings
