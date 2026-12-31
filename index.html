@@ -409,6 +409,9 @@
   .nav-btn:hover { background: rgba(45, 92, 152, 0.85); border-color: var(--cyan); transform: translateY(-1px); }
   .nav-btn.gold { border-color: rgba(255, 209, 102, 0.48); background: rgba(74, 52, 12, 0.62); color: #ffe08a; }
   .nav-btn.gold:hover { background: rgba(120, 82, 18, 0.84); border-color: var(--gold); }
+  .nav-btn.save { border-color: rgba(77, 226, 168, 0.5); background: rgba(12, 58, 44, 0.72); color: #8af8cb; }
+  .nav-btn.save:hover { background: rgba(20, 96, 72, 0.9); border-color: var(--mint); }
+  .nav-btn.save.saved { background: rgba(38, 166, 118, 0.88); color: #031f14; border-color: #9affd6; }
   .meta-row {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.09);
@@ -571,6 +574,9 @@
     <button class="nav-btn" id="btn-map" type="button">🗺 MAP [G]</button>
     <button class="nav-btn gold" id="btn-garage" type="button">🏎 GARAGE [U]</button>
   </div>
+  <div class="hud-nav">
+    <button class="nav-btn save" id="btn-save" type="button">💾 SAVE GAME</button>
+  </div>
   <div class="perk-chip" id="perk-chip"></div>
 </div>
 
@@ -581,8 +587,8 @@
   <div><kbd>Shift</kbd> Afterburner Boost</div>
   <div><kbd>E</kbd><kbd>Q</kbd> Hover Up / Down</div>
   <div><kbd>B</kbd> Brake &nbsp; <kbd>F</kbd> Talk to Crew</div>
-  <div><kbd>Drag</kbd> Free-look Camera</div>
-  <div><kbd>M</kbd> Toggle Audio</div>
+  <div><kbd>G</kbd> Map &nbsp; <kbd>U</kbd> Garage &nbsp; <kbd>Ctrl+S</kbd> Save</div>
+  <div><kbd>Drag</kbd> Free-look &nbsp; <kbd>M</kbd> Mute</div>
 </div>
 
 <div id="objective-pill"><span id="obj-arrow">▲</span><span id="obj-text">Base Camp</span></div>
@@ -627,6 +633,7 @@
       </div>
       <div class="modal-right">
         <span class="coin-pill">🪙 <span id="gar-coins">120</span></span>
+        <button class="nav-btn save" id="gar-save" type="button" style="flex:0 0 auto;padding:7px 12px">💾 Save</button>
         <button class="close-btn" id="close-garage" type="button">Close [U]</button>
       </div>
     </div>
@@ -2428,7 +2435,11 @@ const UPG_COSTS = [80, 140, 220, 320, 440];
 // Safe persistent progression (localStorage)
 const SAVE_KEY = 'galaxyRoverSave_v2';
 function loadProg() {
-  const def = { coins: 120, ownedCars: ['aventador'], activeCar: 'aventador', cleared: [], upg: { dmg: 0, hp: 0, shield: 0, speed: 0 } };
+  const def = {
+    coins: 120, ownedCars: ['aventador'], activeCar: 'aventador', cleared: [],
+    upg: { dmg: 0, hp: 0, shield: 0, speed: 0 },
+    planet: 'nyx7', pos: null, hp: null, shield: null, gotSites: null, perks: [], savedAt: null,
+  };
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SAVE_KEY) : null;
     if (!raw) return def;
@@ -2439,6 +2450,13 @@ function loadProg() {
       activeCar: CARS.some(c => c.id === d.activeCar) ? d.activeCar : 'aventador',
       cleared: Array.isArray(d.cleared) ? d.cleared : [],
       upg: { dmg: d.upg?.dmg || 0, hp: d.upg?.hp || 0, shield: d.upg?.shield || 0, speed: d.upg?.speed || 0 },
+      planet: PLANETS.some(p => p.id === d.planet) ? d.planet : 'nyx7',
+      pos: d.pos && typeof d.pos.x === 'number' ? d.pos : null,
+      hp: typeof d.hp === 'number' ? d.hp : null,
+      shield: typeof d.shield === 'number' ? d.shield : null,
+      gotSites: Array.isArray(d.gotSites) ? d.gotSites : null,
+      perks: Array.isArray(d.perks) ? d.perks : [],
+      savedAt: typeof d.savedAt === 'number' ? d.savedAt : null,
     };
   } catch (e) { return def; }
 }
@@ -2446,9 +2464,34 @@ function saveProg() {
   try { if (typeof localStorage !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(PROG)); } catch (e) {}
 }
 const PROG = loadProg();
-let activePlanetId = 'nyx7';
+let activePlanetId = PROG.planet || 'nyx7';
 const currentPlanet = () => PLANETS.find(p => p.id === activePlanetId) || PLANETS[0];
 const currentCar = () => CARS.find(c => c.id === PROG.activeCar) || CARS[0];
+
+function manualSave() {
+  PROG.planet = activePlanetId;
+  if (S && typeof car !== 'undefined') {
+    PROG.pos = { x: car.position.x, z: car.position.z, alt: S.alt || 0, h: S.h || 0 };
+    PROG.hp = S.hp;
+    PROG.shield = S.shield;
+    PROG.gotSites = S.sites ? S.sites.map(s => !!s.got) : [false, false, false];
+    PROG.perks = S.perks ? S.perks.slice() : [];
+  }
+  PROG.savedAt = Date.now();
+  saveProg();
+  sfx('pickup');
+  const pl = currentPlanet();
+  toast(`Game saved! ${pl.name} · ${PROG.coins.toLocaleString('en-US')} coins · ${currentCar().name}`, 3.2);
+  ['btn-save', 'gar-save'].forEach(id => {
+    const b = $(id);
+    if (!b) return;
+    b.classList.add('saved');
+    const orig = b.dataset.origLabel || b.textContent;
+    b.dataset.origLabel = orig;
+    b.textContent = '✓ SAVED!';
+    setTimeout(() => { b.classList.remove('saved'); b.textContent = orig; }, 1800);
+  });
+}
 
 // Custom 3D body-kit overlay group for bought supercars
 let carKitGroup = null;
@@ -2671,6 +2714,8 @@ function warpToPlanet(planetId) {
 
 $('btn-map').onclick = () => { if ($('map-modal').classList.contains('show')) closeModals(); else openMap(); };
 $('btn-garage').onclick = () => { if ($('garage-modal').classList.contains('show')) closeModals(); else openGarage(); };
+$('btn-save').onclick = () => manualSave();
+$('gar-save').onclick = () => manualSave();
 $('radar-wrap').onclick = () => openMap();
 $('close-map').onclick = closeModals;
 $('close-garage').onclick = closeModals;
@@ -2767,6 +2812,9 @@ const K = {};
 let mouseFire = false, mouseLookIdle = 0;
 addEventListener('keydown', e => {
   initAudio();
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && !document.body.classList.contains('title')) {
+    e.preventDefault(); manualSave(); return;
+  }
   if (e.code === 'KeyM') { $('btn-mute').click(); return; }
   if (e.code === 'Escape' && modalOpen) { closeModals(); return; }
   if (e.code === 'KeyG' && !cutActive && !document.body.classList.contains('title')) {
@@ -2834,8 +2882,34 @@ $('go').onclick = () => {
   $('start').style.display = 'none';
   $('go').blur();
   reset();
-  if (typeof lastP !== 'undefined') lastP.copy(car.position);
-  playIntroCutscene();
+  if (PROG.savedAt && PROG.pos) {
+    car.position.set(PROG.pos.x, H(PROG.pos.x, PROG.pos.z) + (PROG.pos.alt || 0), PROG.pos.z);
+    S.alt = PROG.pos.alt || 0;
+    S.h = PROG.pos.h || 0;
+    if (PROG.hp !== null) S.hp = clamp(PROG.hp, 1, S.max);
+    if (PROG.shield !== null) S.shield = clamp(PROG.shield, 0, S.maxShield);
+    if (PROG.gotSites && PROG.gotSites.length === S.sites.length) {
+      PROG.gotSites.forEach((got, si) => {
+        if (!got) return;
+        const s = S.sites[si];
+        s.got = true;
+        s.part.visible = s.cage.visible = s.beam.visible = s.siteLight.visible = false;
+        S.parts++;
+        enemies.filter(e => e.home.x === s.x && e.home.z === s.z).forEach(e => { e.hp = 0; scene.remove(e.g); });
+        enemies = enemies.filter(e => e.hp > 0);
+        if (si === 0) { S.dmg *= 1.65; mountUpgradeVisual('cannon'); }
+        else if (si === 1) { S.boost += 12; S.carSpeedMult *= 1.14; mountUpgradeVisual('thruster'); }
+        else { S.max += 60; S.maxShield += 30; mountUpgradeVisual('shield'); }
+      });
+      updatePartDots();
+    }
+    if (PROG.perks && PROG.perks.length) PROG.perks.forEach(p => addPerk(p));
+    if (typeof lastP !== 'undefined') lastP.copy(car.position);
+    toast(`Save loaded! ${currentPlanet().name} · ${PROG.coins.toLocaleString('en-US')} coins · ${currentCar().name}`, 4);
+  } else {
+    if (typeof lastP !== 'undefined') lastP.copy(car.position);
+    playIntroCutscene();
+  }
 };
 
 function gameOver(msg) {
