@@ -1,12 +1,19 @@
 # galaxy rover.com
 
-A 3D lunar sci-fi combat game built with Three.js featuring a **Lamborghini Aventador SVJ hover-supercar**, **realistic animated crew characters**, and **interactive branching cutscenes**.
+A 3D lunar sci-fi combat game built with Three.js featuring a **Lamborghini Aventador SVJ hover-supercar**, **4 explorable planets**, **coins & car dealership**, **realistic crew characters**, and **interactive cutscenes**.
 
 ## Play Online
-**https://aksh12123.github.io/galaxy-rover/**
+**https://aksh12123.github.io/galaxy-rover/?v=3**
 
-## Highlights
-- **Lamborghini Aventador SVJ Hover-Supercar**: Ultra-low faceted wedge body, iconic Y-shaped LED headlights & triple-chevron red taillights, scissor-door side intakes with glowing hover vanes, visible V12 twin-bank engine bay under slatted louvers, swan-neck SVJ carbon wing, central hexagonal exhaust afterburners, and Y-spoke alloy wheels that **tilt flat into glowing cyan anti-gravity hover turbines** when airborne (`E`/`Q`). Talk to Kai Sato to cycle **5 authentic Lamborghini metallic liveries** (*Verde Mantis*, *Arancio Argos*, *Giallo Orion*, *Nero Nemesis*, *Bianco Isis*).
-- **Realistic Crew Characters**: **Commander Elena Vance**, **Kai Sato**, and **Dr. Mira Solis** with procedural face & woven space-suit textures, 3D hair, noses, ears, blinking eyes, lip-syncing mouths, articulated elbows/forearms, oxygen backpacks & hoses, and crystal-clear reflective glass bubble helmets—plus matching detailed SVG portraits.
-- **Interactive Cutscenes**: Branching choices (`1`/`2`/`3` or click) for loadout tuning, tactical intel, emergency boss surges, live crew conversations (`F`), field repairs, and paint swaps.
-- **Combat & Boss**: Energy shield dome, auto-aim plasma cannons (`Space`/Click), homing missile volley (`C`/Right-Click), afterburner boost (`Shift`), 3-phase Dreadnought Mothership, and Hyper-Warp Free Roam (1.2M km/h).
+## Features
+- **Galaxy Star Map (`G`) — 4 Explorable Planets**:
+  - **Nyx-7** *(Tier I)* — Boss: *Dreadnought Mothership* (`+250` coins)
+  - **Pyros-IV** *(Tier II)* — Boss: *Inferno Carrier* (`+450` coins)
+  - **Cryos-9** *(Tier III)* — Boss: *Glacier Leviathan* (`+650` coins)
+  - **Aurelia-X** *(Tier IV)* — Boss: *Solaris Overlord* (`+900` coins)
+- **Coins & Garage / Dealership (`U`)**:
+  - Earn coins from drones (`+15` / `+35`), golden coin pickups (`+15`), outpost parts (`+100`), and boss bounties (`+250` to `+900`).
+  - Buy & equip **4 hover-supercars** with custom 3D body kits: **Aventador SVJ-H** (starter), **Bugatti Void-X** (`350`), **Cyber-Viper Apex** (`650`), and **Aurelia Hyper-Jet** (`1000`).
+  - Upgrade **Plasma Core**, **Titanium Hull**, **Quantum Shield**, and **Ion Injectors** (5 levels each, saved in `localStorage`).
+- **Realistic Animated Crew (`F` to talk)**: **Commander Elena Vance**, **Kai Sato** (repairs, tunes & Lamborghini paint liveries), and **Dr. Mira Solis** (intel & orbital scans) with visible faces inside crystal-clear reflective glass helmets, blinking eyes, lip-syncing mouths, and detailed SVG portraits.
+- **Controls**: `WASD` drive · `Space`/Click fire · `C`/R-Click missiles · `Shift` boost · `E`/`Q` hover · `G` map · `U` garage · `F` talk · `B` brake · `M` mute.

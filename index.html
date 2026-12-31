@@ -395,6 +395,138 @@
     #cut-portrait { width: 56px; height: 56px; flex: 0 0 56px; }
     #cut-choices { grid-template-columns: 1fr; }
   }
+
+  /* Coin & Planet bar + quick Map/Garage buttons */
+  #hud { width: min(268px, 60vw); }
+  .hud-nav { display: flex; gap: 6px; margin-top: 8px; }
+  .nav-btn {
+    flex: 1; padding: 6px 8px; border-radius: 9px;
+    border: 1px solid rgba(110, 185, 255, 0.34);
+    background: rgba(18, 36, 66, 0.65); color: #eef4ff;
+    font: 700 11px/1.2 inherit; letter-spacing: 0.06em; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  }
+  .nav-btn:hover { background: rgba(45, 92, 152, 0.85); border-color: var(--cyan); transform: translateY(-1px); }
+  .nav-btn.gold { border-color: rgba(255, 209, 102, 0.48); background: rgba(74, 52, 12, 0.62); color: #ffe08a; }
+  .nav-btn.gold:hover { background: rgba(120, 82, 18, 0.84); border-color: var(--gold); }
+  .meta-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.09);
+  }
+  .coin-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 999px;
+    background: rgba(255, 198, 66, 0.16); border: 1px solid rgba(255, 209, 102, 0.42);
+    color: #ffe082; font: 800 12px/1.3 inherit; font-variant-numeric: tabular-nums;
+    transition: transform 0.2s;
+  }
+  .coin-pill.pop { transform: scale(1.18); }
+  .planet-pill {
+    font-size: 11px; font-weight: 700; color: #bfe6ff; letter-spacing: 0.04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #radar-wrap { cursor: pointer; }
+
+  /* Full-screen warp flash */
+  #warp-flash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    background: radial-gradient(circle at center, #ffffff, #48d6ff 45%, #020410 100%);
+    opacity: 0; transition: opacity 0.45s ease;
+  }
+  #warp-flash.on { opacity: 0.92; transition: opacity 0.08s ease; }
+
+  /* Galaxy Map & Garage Modals */
+  .modal-ov {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(3, 6, 16, 0.78);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .modal-ov.show { display: flex; }
+  .modal-card {
+    width: min(920px, 96vw); max-height: 90vh; overflow-y: auto;
+    padding: 20px 22px; border-radius: 20px;
+    background: rgba(7, 13, 28, 0.94);
+    border: 1px solid rgba(120, 185, 255, 0.34);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-head h2 { margin: 0; font-size: 20px; letter-spacing: 0.04em; }
+  .modal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .modal-right { display: flex; align-items: center; gap: 10px; }
+  .close-btn {
+    padding: 7px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: #fff; font: 700 12px inherit; cursor: pointer;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* Star Map planet grid */
+  .planet-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px;
+  }
+  .planet-card {
+    position: relative; padding: 14px; border-radius: 15px;
+    background: rgba(14, 24, 46, 0.78);
+    border: 1px solid rgba(130, 185, 255, 0.24);
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    transition: transform 0.16s, border-color 0.16s;
+  }
+  .planet-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .planet-card.active { border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 209, 102, 0.18); }
+  .orb {
+    width: 74px; height: 74px; border-radius: 50%; position: relative;
+    box-shadow: inset -14px -14px 24px rgba(0,0,0,0.62), 0 0 26px rgba(255,255,255,0.16);
+  }
+  .orb-ring {
+    position: absolute; left: -12px; right: -12px; top: 50%; height: 18px;
+    margin-top: -9px; border-radius: 50%;
+    border: 3px solid rgba(255, 232, 198, 0.55); transform: rotate(-18deg);
+    pointer-events: none;
+  }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .tag { padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #d8e6ff; }
+  .tag.clear { background: rgba(77, 226, 168, 0.2); color: #61f5be; }
+  .tag.bounty { background: rgba(255, 209, 102, 0.2); color: #ffe082; }
+  .planet-desc { font-size: 12px; color: var(--muted); min-height: 34px; }
+  .act-btn {
+    width: 100%; padding: 9px 12px; border-radius: 10px; border: 0;
+    font: 700 13px inherit; cursor: pointer;
+    background: linear-gradient(135deg, #48d6ff, #1b8ce8); color: #021222;
+    transition: filter 0.14s, transform 0.12s;
+  }
+  .act-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .act-btn.amber { background: linear-gradient(135deg, #ffd166, #f08a24); color: #1b1000; }
+  .act-btn.owned { background: rgba(77, 226, 168, 0.2); color: #61f5be; border: 1px solid rgba(77, 226, 168, 0.45); }
+  .act-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+
+  /* Garage Car Shop & Upgrades */
+  .section-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+  .car-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+  .car-card {
+    padding: 13px; border-radius: 14px;
+    background: rgba(14, 24, 46, 0.78);
+    border: 1px solid rgba(130, 185, 255, 0.24);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .car-card.active { border-color: var(--mint); box-shadow: 0 0 20px rgba(77, 226, 168, 0.18); }
+  .car-swatch { height: 10px; border-radius: 999px; width: 100%; }
+  .car-name { font-weight: 800; font-size: 14px; }
+  .car-stats { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .upg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+  .upg-card {
+    padding: 12px; border-radius: 12px;
+    background: rgba(18, 28, 52, 0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .upg-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .upg-pips { display: flex; gap: 4px; }
+  .upg-pip { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); }
+  .upg-pip.on { background: var(--gold); }
+  body.title .modal-ov, body.cutscene .modal-ov { display: none; }
 </style>
 </head>
 <body class="title">
@@ -404,14 +536,20 @@
 <div id="lb-top" class="letterbox"></div>
 <div id="lb-bot" class="letterbox"></div>
 
+<div id="warp-flash"></div>
+
 <!-- HUD -->
 <div id="hud">
   <div class="hud-head">
-    <span class="hud-title">Vanguard Mk-IV</span>
+    <span class="hud-title" id="car-badge">Aventador SVJ-H</span>
     <div class="hud-actions">
       <button class="icon-btn" id="btn-help" title="Controls">?</button>
       <button class="icon-btn" id="btn-mute" title="Mute [M]">SFX</button>
     </div>
+  </div>
+  <div class="meta-row">
+    <span class="planet-pill" id="planet-badge">Nyx-7</span>
+    <span class="coin-pill" id="coin-pill">🪙 <span id="coin-val">120</span></span>
   </div>
   <div class="stat-row"><span>SHIELD</span><b id="sh-val">50</b></div>
   <div class="bar"><i id="sh-bar"></i></div>
@@ -428,6 +566,10 @@
       <i class="pdot" id="pd2"></i>
     </span>
     <span id="fps-val">60 FPS</span>
+  </div>
+  <div class="hud-nav">
+    <button class="nav-btn" id="btn-map" type="button">🗺 MAP [G]</button>
+    <button class="nav-btn gold" id="btn-garage" type="button">🏎 GARAGE [U]</button>
   </div>
   <div class="perk-chip" id="perk-chip"></div>
 </div>
@@ -450,13 +592,50 @@
   <div id="boss-bar"><i id="boss-fill"></i></div>
 </div>
 
-<div id="radar-wrap"><canvas id="map" width="276" height="276"></canvas></div>
+<div id="radar-wrap" title="Open Galaxy Map [G]"><canvas id="map" width="276" height="276"></canvas></div>
 <div id="speed-wrap"><canvas id="dial" width="276" height="276"></canvas></div>
 
 <div id="reticle"><span id="ret-dist"></span></div>
 <div id="msg"></div>
 
 <button id="talk-prompt" type="button"><span id="talk-key">F</span><span id="talk-label">Talk to Kai Sato</span></button>
+
+<!-- Galaxy Star Map Modal -->
+<div id="map-modal" class="modal-ov" role="dialog" aria-label="Galaxy Star Map">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2>Galaxy Star Map</h2>
+        <div class="modal-sub">Warp to any planet to defeat enemies, recover 3 reactor parts, and claim the boss coin bounty.</div>
+      </div>
+      <div class="modal-right">
+        <span class="coin-pill">🪙 <span id="map-coins">120</span></span>
+        <button class="close-btn" id="close-map" type="button">Close [G]</button>
+      </div>
+    </div>
+    <div class="planet-grid" id="planet-grid"></div>
+  </div>
+</div>
+
+<!-- Garage / Car Dealership & Upgrades Modal -->
+<div id="garage-modal" class="modal-ov" role="dialog" aria-label="Garage & Upgrades">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2>Garage &amp; Dealership</h2>
+        <div class="modal-sub">Spend coins from drones, outpost parts, and bosses to buy new cars and permanent upgrades.</div>
+      </div>
+      <div class="modal-right">
+        <span class="coin-pill">🪙 <span id="gar-coins">120</span></span>
+        <button class="close-btn" id="close-garage" type="button">Close [U]</button>
+      </div>
+    </div>
+    <div class="section-label">Vehicles</div>
+    <div class="car-grid" id="car-grid"></div>
+    <div class="section-label">Permanent Upgrades</div>
+    <div class="upg-grid" id="upg-grid"></div>
+  </div>
+</div>
 
 <!-- Cutscene Interactive Dialogue Dock -->
 <div id="cut-ui" role="dialog" aria-live="polite">
@@ -502,7 +681,7 @@
     <p class="start-sub">Aventador Hover Edition · Nyx-7</p>
   </div>
   <div class="start-card">
-    <p id="story">Our dreadnought broke apart above the ringed moon Nyx-7. Meet your crew at Base Camp, choose your tactical loadout in the briefing, recover three reactor parts from drone-guarded outposts, and bring down the Mothership.</p>
+    <p id="story">Start in the Lamborghini Aventador hover-supercar, meet your realistic crew, warp to 4 alien planets on the Star Map, defeat drones and bosses, collect upgrade parts, and earn coins to buy new supercars in the Garage.</p>
     <div class="crew-tags">
       <span class="crew-tag"><b style="color:#ff9b3d">●</b>Cmdr. Vance</span>
       <span class="crew-tag"><b style="color:#ffd166">●</b>Eng. Kai Sato</span>
@@ -513,10 +692,10 @@
       <span><kbd>WASD</kbd>Drive</span>
       <span><kbd>Space</kbd>Fire</span>
       <span><kbd>C</kbd>Missiles</span>
-      <span><kbd>Shift</kbd>Boost</span>
       <span><kbd>E/Q</kbd>Hover</span>
+      <span><kbd>G</kbd>Map</span>
+      <span><kbd>U</kbd>Garage</span>
       <span><kbd>F</kbd>Talk</span>
-      <span><kbd>Drag</kbd>Look</span>
     </div>
   </div>
 </div>
@@ -1673,42 +1852,45 @@ let enemies = [], shots = [], sparks = [], pickups = [], rings = [], S = null;
 function spawnEnemy(x, z, kind, homeX = x, homeZ = z) {
   const g = new T.Group();
   const isBoss = kind === 'boss', isHeavy = kind === 'heavy';
+  const pl = (typeof currentPlanet === 'function') ? currentPlanet() : null;
+  const bCol = pl ? pl.bossCol : 0xff2942;
+  const dCol = pl ? pl.droneCol : 0x4f566b;
   if (isBoss) {
     // Imposing dreadnought mothership saucer
     const hull = mat(0x3a4152, 0.88, 0.30);
     const darkHull = mat(0x1b202b, 0.9, 0.38);
-    const coreMat = mat(0x33050a, 0.4, 0.2, 0xff2238, 1.5);
+    const coreMat = mat(0x28060c, 0.4, 0.2, bCol, 1.5);
     mesh(new T.CylinderGeometry(8.5, 13.5, 3.2, 16), hull, 0, 0, 0, g);
     mesh(new T.CylinderGeometry(14.5, 10.5, 2.0, 16), darkHull, 0, -2.4, 0, g);
     const outerRing = mesh(new T.TorusGeometry(15.2, 1.15, 10, 36), darkHull, 0, -0.6, 0, g);
     outerRing.rotation.x = Math.PI / 2;
     outerRing.name = 'outerRing';
     // Glowing viewport strip
-    mesh(new T.TorusGeometry(13.2, 0.22, 6, 36), mat(0xff334a, 0.2, 0.2, 0xff2942, 1.2), 0, -0.3, 0, g).rotation.x = Math.PI / 2;
+    mesh(new T.TorusGeometry(13.2, 0.22, 6, 36), mat(bCol, 0.2, 0.2, bCol, 1.2), 0, -0.3, 0, g).rotation.x = Math.PI / 2;
     // Ventral glowing reactor core
     mesh(new T.SphereGeometry(4.2, 24, 16), coreMat, 0, -3.1, 0, g);
     // Upper bridge tower
     mesh(new T.BoxGeometry(5.5, 2.8, 7.2), hull, 0, 2.7, 0, g);
-    mesh(new T.BoxGeometry(4.8, 0.6, 1.2), mat(0xff5544, 0.2, 0.2, 0xff3322, 1.4), 0, 3.3, 3.5, g);
+    mesh(new T.BoxGeometry(4.8, 0.6, 1.2), mat(bCol, 0.2, 0.2, bCol, 1.4), 0, 3.3, 3.5, g);
     // 4 heavy weapon pods
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2 + 0.78;
       mesh(new T.SphereGeometry(1.7, 14, 10), coreMat, Math.cos(a) * 14.5, -2.0, Math.sin(a) * 14.5, g);
     }
-    // Sweeping red spotlight
+    // Sweeping spotlight
     const beam = mesh(new T.ConeGeometry(8.5, 26, 20, 1, true), new T.MeshBasicMaterial({
-      color: 0xff2244, transparent: true, opacity: 0.14, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false
+      color: bCol, transparent: true, opacity: 0.14, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false
     }), 0, -16.5, 0, g);
     beam.castShadow = false;
-    g.add(glow(0xff2942, 24, 0.55));
-    g.position.set(x, H(x, z) + 46, z); // drops down dramatically during cutscene
+    g.add(glow(bCol, 24, 0.55));
+    g.position.set(x, H(x, z) + 46, z);
   } else {
     const sc = isHeavy ? 1.45 : 1.0;
-    const bodyCol = isHeavy ? 0x3b2c44 : 0x4f566b;
-    const eyeCol = isHeavy ? 0xff7722 : 0xff223c;
+    const bodyCol = isHeavy ? 0x3b2c44 : dCol;
+    const eyeCol = isHeavy ? 0xff7722 : bCol;
     mesh(new T.SphereGeometry(1.35, 20, 12), mat(bodyCol, 0.88, 0.28), 0, 0, 0, g).scale.set(1, 0.36, 1.15);
     mesh(new T.SphereGeometry(0.54, 16, 12), mat(0x280008, 0.3, 0.15, eyeCol, 1.4), 0, 0.28, 0.35, g);
-    const spinRing = mesh(new T.TorusGeometry(1.58, 0.085, 8, 28), mat(0x1f232c, 0.9, 0.3, isHeavy ? 0x883300 : 0x661122, 0.8), 0, 0, 0, g);
+    const spinRing = mesh(new T.TorusGeometry(1.58, 0.085, 8, 28), mat(0x1f232c, 0.9, 0.3, isHeavy ? 0x883300 : eyeCol, 0.7), 0, 0, 0, g);
     spinRing.rotation.x = Math.PI / 2;
     spinRing.name = 'spinRing';
     for (const sx of [-1.45, 1.45]) {
@@ -1720,7 +1902,8 @@ function spawnEnemy(x, z, kind, homeX = x, homeZ = z) {
     g.position.set(x, H(x, z) + (isHeavy ? 6.2 : 4.5), z);
   }
   scene.add(g);
-  const maxHp = isBoss ? 120 : (isHeavy ? 8 : 4);
+  const hpMult = pl ? pl.enemyHpMult : 1;
+  const maxHp = isBoss ? (pl ? pl.bossHp : 120) : Math.round((isHeavy ? 8 : 4) * hpMult);
   enemies.push({
     g, kind, boss: isBoss, heavy: isHeavy,
     hp: maxHp, maxHp,
@@ -1747,12 +1930,15 @@ function shockwave(p, col, maxR = 14) {
   rings.push({ m, t: 0, dur: 0.55, maxR });
 }
 function spawnPickup(pos, kind) {
-  const col = kind === 'hp' ? 0x4de2a8 : 0x48d6ff;
-  const o = new T.Mesh(new T.OctahedronGeometry(0.75), mat(col, 0.4, 0.2, col, 1.3));
-  o.add(glow(col, 2.8, 0.7));
+  const isCoin = kind === 'coin';
+  const col = isCoin ? 0xffd166 : (kind === 'hp' ? 0x4de2a8 : 0x48d6ff);
+  const geo = isCoin ? new T.CylinderGeometry(0.65, 0.65, 0.16, 18) : new T.OctahedronGeometry(0.75);
+  const o = new T.Mesh(geo, mat(col, isCoin ? 0.92 : 0.4, 0.18, col, 1.3));
+  if (isCoin) o.rotation.z = Math.PI / 2;
+  o.add(glow(col, isCoin ? 2.4 : 2.8, 0.78));
   o.position.set(pos.x, Math.max(pos.y, H(pos.x, pos.z) + 1.5), pos.z);
   scene.add(o);
-  pickups.push({ o, kind, t: 28 });
+  pickups.push({ o, kind, t: 32 });
 }
 function fireProjectile(from, dir, mine, dmg, missile = false, target = null) {
   const col = missile ? 0xffb84d : (mine ? (S.dmg >= 2 ? 0xff9444 : 0x5ee4ff) : 0xff3b52);
@@ -2143,6 +2329,353 @@ function addPerk(name) {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
+// 10b. GALAXY MAP (4 PLANETS), COINS, DEALERSHIP (4 CARS) & UPGRADES
+// ───────────────────────────────────────────────────────────────────────────
+const PLANETS = [
+  {
+    id: 'nyx7', name: 'Nyx-7', tier: 'Tier I', bossName: 'Dreadnought Mothership',
+    bounty: 250, enemyHpMult: 1.0, bossHp: 120,
+    desc: 'Cratered ochre moon beneath the ringed giant Nyx Prime.',
+    orb: 'radial-gradient(circle at 35% 30%, #d9b89c, #7a6256 62%, #291e1a)', ringed: true,
+    fog: 0x0b1022, fogD: 0.0028, hemiSky: 0x7ea2ff, hemiGnd: 0x3b2618, sunCol: 0xffe4c4, sunInt: 1.9,
+    rockCol: 0x5b4c45, spireCol: 0x634d43, bossCol: 0xff2942, droneCol: 0x4f566b,
+    tint: [1.06, 0.94, 0.86], warm: 0.10,
+    sites: [
+      { x: -115, z: 95, n: 'Cannon Core', c: 0xff8844, desc: 'Twin rail-cannon upgrade' },
+      { x: 142, z: 32, n: 'Ion Thruster', c: 0x44ccff, desc: 'Vectored plasma boost upgrade' },
+      { x: -22, z: -165, n: 'Shield Plate', c: 0x55ff99, desc: 'Heavy energy shield matrix' },
+    ],
+  },
+  {
+    id: 'pyros4', name: 'Pyros-IV', tier: 'Tier II', bossName: 'Inferno Carrier',
+    bounty: 450, enemyHpMult: 1.45, bossHp: 175,
+    desc: 'Volcanic basalt world with molten amber ridges and fiery skies.',
+    orb: 'radial-gradient(circle at 35% 30%, #ff9d4d, #b8321b 60%, #300a08)', ringed: false,
+    fog: 0x260c08, fogD: 0.0034, hemiSky: 0xff8855, hemiGnd: 0x4a160c, sunCol: 0xffbe88, sunInt: 2.15,
+    rockCol: 0x3c2520, spireCol: 0x54261c, bossCol: 0xff6b1a, droneCol: 0x5c2e28,
+    tint: [1.22, 0.64, 0.48], warm: 0.20,
+    sites: [
+      { x: -115, z: 95, n: 'Magma Core', c: 0xff6b2b, desc: 'Superheated plasma damage' },
+      { x: 142, z: 32, n: 'Flare Thruster', c: 0xffc83d, desc: 'High-heat acceleration' },
+      { x: -22, z: -165, n: 'Basalt Aegis', c: 0xff4477, desc: 'Reinforced thermal shield' },
+    ],
+  },
+  {
+    id: 'cryos9', name: 'Cryos-9', tier: 'Tier III', bossName: 'Glacier Leviathan',
+    bounty: 650, enemyHpMult: 1.9, bossHp: 230,
+    desc: 'Sapphire ice glaciers swept by aurora fog and frozen spires.',
+    orb: 'radial-gradient(circle at 35% 30%, #d8f8ff, #3894c8 60%, #0d2642)', ringed: true,
+    fog: 0x091c2e, fogD: 0.0030, hemiSky: 0x8be2ff, hemiGnd: 0x1b344d, sunCol: 0xdff5ff, sunInt: 1.95,
+    rockCol: 0x55758f, spireCol: 0x6ea6c9, bossCol: 0x33d6ff, droneCol: 0x2c4b66,
+    tint: [0.76, 1.04, 1.24], warm: 0.0,
+    sites: [
+      { x: -115, z: 95, n: 'Cryo Lance', c: 0x48e0ff, desc: 'Supercooled rail barrels' },
+      { x: 142, z: 32, n: 'Aurora Drive', c: 0x66ffcf, desc: 'Cryo-ion hyper boost' },
+      { x: -22, z: -165, n: 'Frost Matrix', c: 0x88b4ff, desc: 'Expanded glacier shield' },
+    ],
+  },
+  {
+    id: 'aureliax', name: 'Aurelia-X', tier: 'Tier IV', bossName: 'Solaris Overlord',
+    bounty: 900, enemyHpMult: 2.45, bossHp: 295,
+    desc: 'Gilded golden mesas beneath twilight nebula storms—ultimate bounty.',
+    orb: 'radial-gradient(circle at 35% 30%, #fff1a8, #c98824 58%, #3c1f50)', ringed: false,
+    fog: 0x1b122b, fogD: 0.0026, hemiSky: 0xffcf78, hemiGnd: 0x3e2640, sunCol: 0xffe6a6, sunInt: 2.25,
+    rockCol: 0x73593a, spireCol: 0x8a6434, bossCol: 0xffc83d, droneCol: 0x544062,
+    tint: [1.24, 1.06, 0.72], warm: 0.16,
+    sites: [
+      { x: -115, z: 95, n: 'Solar Cannon', c: 0xffd166, desc: 'Elite starlight firepower' },
+      { x: 142, z: 32, n: 'Nova Booster', c: 0x48d6ff, desc: 'Near-warp acceleration' },
+      { x: -22, z: -165, n: 'Crown Shield', c: 0x6bffa8, desc: 'Overlord-grade protection' },
+    ],
+  },
+];
+
+const CARS = [
+  {
+    id: 'aventador', name: 'Aventador SVJ-H', price: 0,
+    paint: 0x8fd414, rim: 0x1e222b, swatch: 'linear-gradient(90deg,#8fd414,#2d4a08)',
+    desc: 'Lamborghini wedge hover-supercar · Balanced handling.',
+    dmgMult: 1.0, speedMult: 1.0, boostBonus: 0, hpBonus: 0, shieldBonus: 0,
+  },
+  {
+    id: 'bugatti', name: 'Bugatti Void-X', price: 350,
+    paint: 0x1d68e8, rim: 0xd0d8e8, swatch: 'linear-gradient(90deg,#1d68e8,#0a265c)',
+    desc: 'C-line hypercar · Blistering top speed & boost.',
+    dmgMult: 1.15, speedMult: 1.28, boostBonus: 10, hpBonus: 20, shieldBonus: 25,
+  },
+  {
+    id: 'viper', name: 'Cyber-Viper Apex', price: 650,
+    paint: 0xd92638, rim: 0x191b22, swatch: 'linear-gradient(90deg,#ff3b4f,#4d0a12)',
+    desc: 'Armored twin-blade GT · Heavy hull & fierce cannons.',
+    dmgMult: 1.55, speedMult: 1.12, boostBonus: 5, hpBonus: 70, shieldBonus: 35,
+  },
+  {
+    id: 'hyperjet', name: 'Aurelia Hyper-Jet', price: 1000,
+    paint: 0xf2b824, rim: 0x1c2230, swatch: 'linear-gradient(90deg,#ffe066,#b8720a)',
+    desc: 'Tri-wing anti-grav jet-car · Elite speed, shields & fire.',
+    dmgMult: 1.9, speedMult: 1.38, boostBonus: 14, hpBonus: 95, shieldBonus: 70,
+  },
+];
+
+const UPGRADE_DEFS = [
+  { key: 'dmg', name: 'Plasma Core', desc: '+0.45 damage / level' },
+  { key: 'hp', name: 'Titanium Hull', desc: '+30 max armour / level' },
+  { key: 'shield', name: 'Quantum Shield', desc: '+20 max shield / level' },
+  { key: 'speed', name: 'Ion Injectors', desc: '+10% speed & boost / level' },
+];
+const UPG_COSTS = [80, 140, 220, 320, 440];
+
+// Safe persistent progression (localStorage)
+const SAVE_KEY = 'galaxyRoverSave_v2';
+function loadProg() {
+  const def = { coins: 120, ownedCars: ['aventador'], activeCar: 'aventador', cleared: [], upg: { dmg: 0, hp: 0, shield: 0, speed: 0 } };
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SAVE_KEY) : null;
+    if (!raw) return def;
+    const d = JSON.parse(raw);
+    return {
+      coins: typeof d.coins === 'number' ? d.coins : 120,
+      ownedCars: Array.isArray(d.ownedCars) && d.ownedCars.length ? d.ownedCars : ['aventador'],
+      activeCar: CARS.some(c => c.id === d.activeCar) ? d.activeCar : 'aventador',
+      cleared: Array.isArray(d.cleared) ? d.cleared : [],
+      upg: { dmg: d.upg?.dmg || 0, hp: d.upg?.hp || 0, shield: d.upg?.shield || 0, speed: d.upg?.speed || 0 },
+    };
+  } catch (e) { return def; }
+}
+function saveProg() {
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(PROG)); } catch (e) {}
+}
+const PROG = loadProg();
+let activePlanetId = 'nyx7';
+const currentPlanet = () => PLANETS.find(p => p.id === activePlanetId) || PLANETS[0];
+const currentCar = () => CARS.find(c => c.id === PROG.activeCar) || CARS[0];
+
+// Custom 3D body-kit overlay group for bought supercars
+let carKitGroup = null;
+function applyCarModel(carId) {
+  const c = CARS.find(x => x.id === carId) || CARS[0];
+  PROG.activeCar = c.id;
+  roverPaint.color.setHex(c.paint);
+  roverRim.color.setHex(c.rim);
+  if (carKitGroup) { bodyTilt.remove(carKitGroup); carKitGroup = null; }
+  const g = new T.Group();
+  if (c.id === 'bugatti') {
+    // Signature C-line side intake arcs, dorsal fin & horseshoe grille glow
+    for (const sx of [-1.14, 1.14]) {
+      const arc = mesh(new T.TorusGeometry(0.42, 0.055, 8, 22, Math.PI * 1.15), mat(0xcce0ff, 0.9, 0.2, 0x48d6ff, 0.65), sx, 0.56, -0.32, g);
+      arc.rotation.y = Math.PI / 2; arc.rotation.z = -0.35;
+    }
+    mesh(new T.BoxGeometry(0.08, 0.34, 1.5), carbonMat, 0, 1.08, -1.35, g); // Dorsal spine fin
+    mesh(new T.TorusGeometry(0.30, 0.03, 8, 20, Math.PI), mat(0x48d6ff, 0.4, 0.2, 0x48d6ff, 1.1), 0, 0.28, 2.38, g);
+  } else if (c.id === 'viper') {
+    // Twin forward blade splitters, armored side pods & triple-tier GT wing
+    for (const sx of [-1.05, 1.05]) {
+      mesh(new T.BoxGeometry(0.24, 0.14, 1.1), carbonMat, sx, 0.24, 2.35, g);
+      mesh(new T.BoxGeometry(0.28, 0.24, 1.6), mat(0x280d12, 0.65, 0.35, 0xff2942, 0.45), sx * 1.14, 0.44, -0.45, g);
+    }
+    mesh(new T.BoxGeometry(2.38, 0.055, 0.32), mat(0xd92638, 0.5, 0.3, 0xff2942, 0.4), 0, 1.38, -2.26, g).rotation.x = 0.16;
+  } else if (c.id === 'hyperjet') {
+    // Swept delta canards + twin glowing anti-grav plasma halo rings
+    for (const sx of [-1, 1]) {
+      mesh(new T.BoxGeometry(0.88, 0.05, 0.72), roverPaint, sx * 1.32, 0.36, 1.32, g).rotation.y = sx * -0.45;
+      const wing = mesh(new T.BoxGeometry(1.15, 0.06, 1.25), roverPaint, sx * 1.56, 0.56, -1.25, g);
+      wing.rotation.y = sx * 0.35; wing.rotation.z = sx * -0.14;
+      const halo = mesh(new T.TorusGeometry(0.55, 0.045, 8, 26), mat(0xffd166, 0.5, 0.2, 0xffd166, 1.3), sx * 1.18, 0.44, -2.25, g);
+      halo.castShadow = false;
+    }
+    mesh(new T.BoxGeometry(0.10, 0.58, 1.75), goldEngMat, 0, 1.26, -1.48, g); // Tail stabilizer fin
+  }
+  if (g.children.length) { bodyTilt.add(g); carKitGroup = g; }
+  const badge = $('car-badge'); if (badge) badge.textContent = c.name;
+  saveProg();
+}
+
+function updateCoinUI(pop = false) {
+  ['coin-val', 'map-coins', 'gar-coins'].forEach(id => { const el = $(id); if (el) el.textContent = PROG.coins.toLocaleString('en-US'); });
+  if (pop) {
+    const pill = $('coin-pill');
+    if (pill) { pill.classList.add('pop'); setTimeout(() => pill.classList.remove('pop'), 220); }
+  }
+}
+function addCoins(n) {
+  PROG.coins += Math.round(n);
+  updateCoinUI(true);
+  saveProg();
+}
+
+function recolorTerrainForPlanet(pl) {
+  const colAttr = gg.attributes.color;
+  if (colAttr) {
+    const arr = colAttr.array;
+    for (let i = 0; i < gp.count; i++) {
+      const x = gp.getX(i), z = gp.getZ(i), y = gp.getY(i);
+      const slope = Math.hypot(H(x + 2, z) - y, H(x, z + 2) - y) * 0.16;
+      const k = clamp(0.32 + y * 0.025 + slope * 0.22 + (R() - 0.5) * 0.05, 0.16, 0.78);
+      const w = clamp(y * 0.03 + pl.warm, 0, 0.28);
+      arr[i * 3] = clamp(k * (pl.tint[0] + w * 0.4), 0, 1);
+      arr[i * 3 + 1] = clamp(k * pl.tint[1], 0, 1);
+      arr[i * 3 + 2] = clamp(k * Math.max(0.25, pl.tint[2] - w * 0.2), 0, 1);
+    }
+    colAttr.needsUpdate = true;
+  }
+  boulderMat.color.setHex(pl.rockCol);
+  spireMat.color.setHex(pl.spireCol);
+  scene.fog.color.setHex(pl.fog);
+  scene.fog.density = pl.fogD;
+  hemi.color.setHex(pl.hemiSky);
+  hemi.groundColor.setHex(pl.hemiGnd);
+  sun.color.setHex(pl.sunCol);
+  sun.intensity = pl.sunInt;
+  const pb = $('planet-badge'); if (pb) pb.textContent = `${pl.name} · ${pl.tier}`;
+  const bn = $('boss-name'); if (bn) bn.textContent = pl.bossName;
+}
+
+let modalOpen = false;
+function closeModals() {
+  modalOpen = false;
+  $('map-modal').classList.remove('show');
+  $('garage-modal').classList.remove('show');
+}
+function openMap() {
+  if (cutActive || document.body.classList.contains('title')) return;
+  closeModals(); modalOpen = true;
+  for (const k in K) K[k] = 0;
+  updateCoinUI();
+  const grid = $('planet-grid'); grid.innerHTML = '';
+  PLANETS.forEach(pl => {
+    const isActive = pl.id === activePlanetId;
+    const isClear = PROG.cleared.includes(pl.id);
+    const card = document.createElement('div');
+    card.className = 'planet-card' + (isActive ? ' active' : '');
+    card.innerHTML = `
+      <div class="orb" style="background:${pl.orb}">${pl.ringed ? '<div class="orb-ring"></div>' : ''}</div>
+      <div style="font-weight:800;font-size:15px">${pl.name}</div>
+      <div class="badge-row">
+        <span class="tag">${pl.tier}</span>
+        <span class="tag bounty">🪙 +${pl.bounty}</span>
+        ${isClear ? '<span class="tag clear">Cleared ✓</span>' : ''}
+      </div>
+      <div class="planet-desc">${pl.desc}<br><b style="color:#ff9b9b">Boss: ${pl.bossName}</b></div>
+    `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isActive ? 'act-btn owned' : 'act-btn';
+    btn.textContent = isActive ? 'Currently Here' : `Warp to ${pl.name}`;
+    btn.disabled = isActive;
+    btn.onclick = () => warpToPlanet(pl.id);
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+  $('map-modal').classList.add('show');
+}
+
+function openGarage() {
+  if (cutActive || document.body.classList.contains('title')) return;
+  closeModals(); modalOpen = true;
+  for (const k in K) K[k] = 0;
+  updateCoinUI();
+
+  const cGrid = $('car-grid'); cGrid.innerHTML = '';
+  CARS.forEach(c => {
+    const owned = PROG.ownedCars.includes(c.id);
+    const active = PROG.activeCar === c.id;
+    const card = document.createElement('div');
+    card.className = 'car-card' + (active ? ' active' : '');
+    card.innerHTML = `
+      <div class="car-swatch" style="background:${c.swatch}"></div>
+      <div class="car-name">${c.name}</div>
+      <div class="car-stats">${c.desc}<br>DMG ×${c.dmgMult.toFixed(2)} · SPD ×${c.speedMult.toFixed(2)} · +${c.hpBonus} HP · +${c.shieldBonus} SHD</div>
+    `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (active) {
+      btn.className = 'act-btn owned'; btn.textContent = 'Equipped ✓'; btn.disabled = true;
+    } else if (owned) {
+      btn.className = 'act-btn'; btn.textContent = 'Drive This Car';
+      btn.onclick = () => { applyCarModel(c.id); applyStatsFromProg(); sfx('pickup'); burst(car.position.clone().add(V(0,1,0)), c.paint, 22, 14); openGarage(); toast(`${c.name} ready on pad!`, 3); };
+    } else {
+      btn.className = 'act-btn amber'; btn.textContent = `Buy · 🪙 ${c.price}`;
+      btn.disabled = PROG.coins < c.price;
+      btn.onclick = () => {
+        if (PROG.coins < c.price) return;
+        PROG.coins -= c.price; PROG.ownedCars.push(c.id);
+        applyCarModel(c.id); applyStatsFromProg(); sfx('pickup');
+        burst(car.position.clone().add(V(0,1.2,0)), 0xffd166, 36, 20);
+        updateCoinUI(true); openGarage();
+        toast(`Purchased & equipped ${c.name}!`, 4);
+      };
+    }
+    card.appendChild(btn);
+    cGrid.appendChild(card);
+  });
+
+  const uGrid = $('upg-grid'); uGrid.innerHTML = '';
+  UPGRADE_DEFS.forEach(u => {
+    const lv = PROG.upg[u.key] || 0;
+    const maxed = lv >= 5;
+    const cost = maxed ? 0 : UPG_COSTS[lv];
+    const card = document.createElement('div');
+    card.className = 'upg-card';
+    card.innerHTML = `
+      <div class="upg-top"><span>${u.name}</span><span style="color:var(--gold)">Lv ${lv}/5</span></div>
+      <div class="upg-pips">${[0,1,2,3,4].map(i => `<i class="upg-pip${i < lv ? ' on' : ''}"></i>`).join('')}</div>
+      <div style="font-size:11px;color:var(--muted)">${u.desc}</div>
+    `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (maxed) {
+      btn.className = 'act-btn owned'; btn.textContent = 'MAXED ✓'; btn.disabled = true;
+    } else {
+      btn.className = 'act-btn amber'; btn.textContent = `Upgrade · 🪙 ${cost}`;
+      btn.disabled = PROG.coins < cost;
+      btn.onclick = () => {
+        if (PROG.coins < cost) return;
+        PROG.coins -= cost; PROG.upg[u.key] = lv + 1;
+        applyStatsFromProg(); saveProg(); sfx('pickup'); updateCoinUI(true); openGarage();
+        toast(`${u.name} upgraded to Lv ${lv + 1}!`, 2.8);
+      };
+    }
+    card.appendChild(btn);
+    uGrid.appendChild(card);
+  });
+
+  $('garage-modal').classList.add('show');
+}
+
+function applyStatsFromProg() {
+  if (!S) return;
+  const c = currentCar();
+  S.max = 100 + c.hpBonus + (PROG.upg.hp || 0) * 30;
+  S.hp = Math.min(S.max, Math.max(S.hp, S.max));
+  S.maxShield = 50 + c.shieldBonus + (PROG.upg.shield || 0) * 20;
+  S.shield = S.maxShield;
+  S.dmg = (1 + (PROG.upg.dmg || 0) * 0.45) * c.dmgMult;
+  S.boost = 34 + c.boostBonus + (PROG.upg.speed || 0) * 3.5;
+  S.carSpeedMult = c.speedMult * (1 + (PROG.upg.speed || 0) * 0.10);
+}
+
+function warpToPlanet(planetId) {
+  closeModals();
+  activePlanetId = planetId;
+  const pl = currentPlanet();
+  const wf = $('warp-flash'); wf.classList.add('on');
+  sfx('horn');
+  setTimeout(() => {
+    recolorTerrainForPlanet(pl);
+    reset();
+    if (typeof lastP !== 'undefined') lastP.copy(car.position);
+    wf.classList.remove('on');
+    toast(`Warped to ${pl.name} (${pl.tier}) — Clear 3 outposts to summon ${pl.bossName}!`, 4.8);
+  }, 180);
+}
+
+$('btn-map').onclick = () => { if ($('map-modal').classList.contains('show')) closeModals(); else openMap(); };
+$('btn-garage').onclick = () => { if ($('garage-modal').classList.contains('show')) closeModals(); else openGarage(); };
+$('radar-wrap').onclick = () => openMap();
+$('close-map').onclick = closeModals;
+$('close-garage').onclick = closeModals;
+
+// ───────────────────────────────────────────────────────────────────────────
 // 11. GAME STATE, RESET & INPUT
 // ───────────────────────────────────────────────────────────────────────────
 function reset() {
@@ -2159,23 +2692,31 @@ function reset() {
   $('perk-chip').classList.remove('show');
   $('perk-chip').textContent = '';
 
+  const pl = currentPlanet();
+  const c = currentCar();
+  const baseMaxHp = 100 + c.hpBonus + (PROG.upg.hp || 0) * 30;
+  const baseMaxSh = 50 + c.shieldBonus + (PROG.upg.shield || 0) * 20;
+  const baseDmg = (1 + (PROG.upg.dmg || 0) * 0.45) * c.dmgMult;
+  const baseBoost = 34 + c.boostBonus + (PROG.upg.speed || 0) * 3.5;
+
   S = {
     on: true, won: false, free: false, boss: false, bossJammer: false,
     alt: 0, vy: 0, v: 0, h: 0, steer: 0,
-    hp: 100, max: 100,
-    shield: 50, maxShield: 50, shieldRegen: 7.5, shieldDelay: 0,
-    boostFuel: 100, boostFuelMax: 100, boost: 34, boostMult: 1,
-    cd: 0, fireRateMult: 1, dmg: 1, critChance: 0.1,
+    hp: baseMaxHp, max: baseMaxHp,
+    shield: baseMaxSh, maxShield: baseMaxSh, shieldRegen: 7.5 + (PROG.upg.shield || 0) * 1.4, shieldDelay: 0,
+    boostFuel: 100, boostFuelMax: 100, boost: baseBoost, boostMult: 1,
+    carSpeedMult: c.speedMult * (1 + (PROG.upg.speed || 0) * 0.10),
+    cd: 0, fireRateMult: 1, dmg: baseDmg, critChance: 0.1,
     missileCd: 0, missileCdMax: 6.0,
     parts: 0, perks: [], shake: 0, hitStop: 0, recoilIdx: 0,
-    sites: sites.map((d) => {
+    sites: pl.sites.map((d) => {
       const o = new T.Group(); o.position.set(d.x, H(d.x, d.z), d.z); scene.add(o);
       // Armored bunker base
       mesh(new T.CylinderGeometry(5.6, 6.8, 0.7, 8), mat(0x3a4252, 0.8, 0.42), 0, 0.25, 0, o);
       for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2 + 0.38;
         mesh(new T.BoxGeometry(0.65, 3.2, 0.65), mat(0x28303e, 0.75, 0.4), Math.cos(a) * 5.2, 1.6, Math.sin(a) * 5.2, o);
-        const pl = glow(d.c, 2.0, 0.75); pl.position.set(Math.cos(a) * 5.2, 3.4, Math.sin(a) * 5.2); o.add(pl);
+        const plg = glow(d.c, 2.0, 0.75); plg.position.set(Math.cos(a) * 5.2, 3.4, Math.sin(a) * 5.2); o.add(plg);
       }
       const beam = mesh(new T.CylinderGeometry(0.55, 0.55, 110, 12, 1, true), new T.MeshBasicMaterial({
         color: d.c, transparent: true, opacity: 0.26, depthWrite: false, blending: T.AdditiveBlending
@@ -2193,6 +2734,9 @@ function reset() {
       return { ...d, o, part, cage, beam, siteLight, got: false };
     }),
   };
+  applyCarModel(PROG.activeCar);
+  recolorTerrainForPlanet(pl);
+  updateCoinUI();
   car.position.set(0, H(0, 0), 0);
   car.rotation.set(0, 0, 0);
   updatePartDots();
@@ -2224,6 +2768,14 @@ let mouseFire = false, mouseLookIdle = 0;
 addEventListener('keydown', e => {
   initAudio();
   if (e.code === 'KeyM') { $('btn-mute').click(); return; }
+  if (e.code === 'Escape' && modalOpen) { closeModals(); return; }
+  if (e.code === 'KeyG' && !cutActive && !document.body.classList.contains('title')) {
+    e.preventDefault(); $('btn-map').click(); return;
+  }
+  if (e.code === 'KeyU' && !cutActive && !document.body.classList.contains('title')) {
+    e.preventDefault(); $('btn-garage').click(); return;
+  }
+  if (modalOpen) return;
   if (cutActive) {
     if (choiceActive) {
       const idx = ({ Digit1: 0, Digit2: 1, Digit3: 2 })[e.code];
@@ -2367,14 +2919,15 @@ function update(dt) {
     S.boostFuel = Math.min(S.boostFuelMax, S.boostFuel + dt * 20);
   }
 
-  const power = (S.boost / 30) * S.boostMult;
+  const power = (S.boost / 30) * S.boostMult * (S.carSpeedMult || 1);
   S.v += fwd * (S.free && fwd > 0 ? 75 + Math.max(0, S.v) * 2.2 : 36 * power) * dt;
   if (wantBoost) S.v += (S.free ? 95 + Math.max(0, S.v) * 2.8 : 44 * power) * dt;
   if (K.KeyB) S.v *= Math.pow(0.025, dt);
   else if (!fwd && !wantBoost) S.v *= Math.pow(0.18, dt);
   else S.v *= Math.pow(0.82, dt);
 
-  const top = (S.free ? (wantBoost ? 1234567 : 1000000) : (wantBoost ? 480 * S.boostMult : 210)) / 3.6;
+  const sm = S.carSpeedMult || 1;
+  const top = (S.free ? (wantBoost ? 1234567 : 1000000) : (wantBoost ? 480 * S.boostMult * sm : 210 * sm)) / 3.6;
   S.v = clamp(S.v, -16, wantBoost ? top : Math.max(top, S.v * Math.pow(0.03, dt)));
 
   // Smooth steering visual & heading
@@ -2563,7 +3116,16 @@ function update(dt) {
             S.shake = Math.max(S.shake, e.boss ? 1.4 : 0.35);
             if (!e.boss) S.hitStop = 0.035;
             sfx('boom', e.boss ? 1.5 : 0.9);
-            if (!e.boss && R() < 0.45) spawnPickup(e.g.position, R() < 0.65 ? 'hp' : 'shield');
+            if (e.boss) {
+              for (let k = 0; k < 8; k++) {
+                const a = k / 8 * Math.PI * 2;
+                spawnPickup(V(e.g.position.x + Math.cos(a) * 10, e.g.position.y - 8, e.g.position.z + Math.sin(a) * 10), 'coin');
+              }
+            } else {
+              const reward = e.heavy ? 35 : 15;
+              addCoins(reward);
+              if (e.heavy || R() < 0.65) spawnPickup(e.g.position, R() < 0.55 ? 'coin' : (R() < 0.65 ? 'hp' : 'shield'));
+            }
           }
           break;
         }
@@ -2577,24 +3139,26 @@ function update(dt) {
   const won = enemies.some(e => e.boss && e.hp <= 0);
   enemies = enemies.filter(e => e.hp > 0);
 
-  // Pickups magnet & collection
+  // Pickups magnet & collection (coins, hull repair, shield/boost)
   for (const pk of pickups) {
-    pk.t -= dt; pk.o.rotation.y += dt * 3;
+    pk.t -= dt; pk.o.rotation.y += dt * (pk.kind === 'coin' ? 4.2 : 3);
     const d = pk.o.position.distanceTo(me);
-    if (d < 16) pk.o.position.lerp(me, clamp(dt * 6, 0, 1));
-    if (d < 3.0) {
+    if (d < 18) pk.o.position.lerp(me, clamp(dt * 6.5, 0, 1));
+    if (d < 3.2) {
       pk.t = 0;
-      if (pk.kind === 'hp') { S.hp = Math.min(S.max, S.hp + 26); toast('+26 Hull Armour Repaired', 1.8); }
+      if (pk.kind === 'coin') { addCoins(15); toast('+15 Coins!', 1.5); }
+      else if (pk.kind === 'hp') { S.hp = Math.min(S.max, S.hp + 26); toast('+26 Hull Armour Repaired', 1.8); }
       else { S.shield = Math.min(S.maxShield + 20, S.shield + 30); S.boostFuel = S.boostFuelMax; toast('+Shield & Boost Recharged', 1.8); }
-      burst(me, pk.kind === 'hp' ? 0x4de2a8 : 0x48d6ff, 12, 10);
+      burst(me, pk.kind === 'coin' ? 0xffd166 : (pk.kind === 'hp' ? 0x4de2a8 : 0x48d6ff), 12, 10);
       sfx('pickup');
     }
     if (pk.t <= 0) scene.remove(pk.o);
   }
   pickups = pickups.filter(pk => pk.t > 0);
 
-  // Outpost part collection
-  for (const s of S.sites) {
+  // Outpost part collection (+100 coins & planet-agnostic upgrade by index!)
+  for (let si = 0; si < S.sites.length; si++) {
+    const s = S.sites[si];
     if (s.got) continue;
     s.part.rotation.y += dt * 2.2;
     s.cage.rotation.x += dt * 1.1; s.cage.rotation.y += dt * 0.9;
@@ -2606,13 +3170,14 @@ function update(dt) {
         s.got = true;
         s.part.visible = s.cage.visible = s.beam.visible = s.siteLight.visible = false;
         S.parts++; updatePartDots();
+        addCoins(100);
         burst(s.part.getWorldPosition(V()), s.c, 38, 30);
         shockwave(V(s.x, H(s.x, s.z) + 1, s.z), s.c, 22);
         sfx('pickup');
         S.hp = S.max; S.shield = S.maxShield;
-        if (s.c === 0xff8844) { S.dmg = 2; mountUpgradeVisual('cannon'); toast('Cannon Core fitted — Double Plasma Damage!', 4); }
-        else if (s.c === 0x44ccff) { S.boost = 44; mountUpgradeVisual('thruster'); toast('Ion Thruster fitted — Massive Acceleration!', 4); }
-        else { S.max += 60; S.maxShield += 30; S.hp = S.max; S.shield = S.maxShield; mountUpgradeVisual('shield'); toast('Shield Plate fitted — Heavy Armour & Shield!', 4); }
+        if (si === 0) { S.dmg *= 1.65; mountUpgradeVisual('cannon'); toast(`${s.n} fitted — +65% Damage & +100 Coins!`, 4); }
+        else if (si === 1) { S.boost += 12; S.carSpeedMult *= 1.14; mountUpgradeVisual('thruster'); toast(`${s.n} fitted — Boost Upgraded & +100 Coins!`, 4); }
+        else { S.max += 60; S.maxShield += 30; S.hp = S.max; S.shield = S.maxShield; mountUpgradeVisual('shield'); toast(`${s.n} fitted — Heavy Shield & +100 Coins!`, 4); }
       }
     }
   }
@@ -2629,7 +3194,7 @@ function update(dt) {
     shots.forEach(o => scene.remove(o.s)); shots = [];
     playVictoryCutscene();
   } else if (S.hp <= 0) {
-    gameOver('Your rover was destroyed on Nyx-7. Ready for another run?');
+    gameOver(`Your ${currentCar().name} was destroyed on ${currentPlanet().name}. Coins & cars are saved — relaunch to keep exploring!`);
   }
 
   // Proximity check for talking to Crew Characters
@@ -2837,7 +3402,7 @@ let lastTime = performance.now();
   });
 
   // Gameplay tick
-  if (S.on && !cutActive) {
+  if (S.on && !cutActive && !modalOpen) {
     onTitle = false;
     update(dt);
     renderHUD();
@@ -2868,6 +3433,49 @@ let lastTime = performance.now();
     cam.position.set(Math.sin(a) * 19, H(0, 8) + 6.8 + Math.sin(a * 2) * 1.1, 6 + Math.cos(a) * 17);
     cam.lookAt(0, 2.0, 9.0);
     cam.fov = lerp(cam.fov, 60, clamp(dt * 3, 0, 1));
+    cam.updateProjectionMatrix();
+  } else if (cutActive) {
+    updateCutsceneCamera(now);
+    cam.fov = lerp(cam.fov, 54, clamp(dt * 4, 0, 1));
+    cam.updateProjectionMatrix();
+  } else {
+    const yaw = S.h + lookYaw;
+    const boostKick = clamp(Math.abs(S.v) / 140, 0, 1);
+    const wantDist = 11.4 + boostKick * 3.4;
+    const want = V(
+      p.x - Math.sin(yaw) * wantDist,
+      p.y + 5.2 + lookPitch * 9 + boostKick * 0.7,
+      p.z - Math.cos(yaw) * wantDist
+    );
+    want.y = Math.max(want.y, H(want.x, want.z) + 2.2);
+    cam.position.add(p.clone().sub(lastP));
+    lastP.copy(p);
+    cam.position.lerp(want, 1 - Math.pow(0.0022, dt));
+    if (S.shake > 0.005) {
+      cam.position.x += (R() - 0.5) * S.shake;
+      cam.position.y += (R() - 0.5) * S.shake;
+      S.shake *= Math.pow(0.005, dt);
+    }
+    cam.lookAt(p.x + Math.sin(yaw) * 8.5, p.y + 2.05, p.z + Math.cos(yaw) * 8.5);
+    cam.fov = lerp(cam.fov, 64 + boostKick * 18, clamp(dt * 5, 0, 1));
+    cam.updateProjectionMatrix();
+  }
+
+  // Keep sky, sun shadows, and dust centered on rover/camera
+  sky.position.copy(cam.position);
+  dustCloud.position.set(Math.floor(cam.position.x / 45) * 45, 0, Math.floor(cam.position.z / 45) * 45);
+  sun.position.set(p.x + 82, p.y + 74, p.z + 42);
+  sun.target.position.copy(p);
+
+  renderDial();
+  renderWarpStreaks();
+  ren.render(scene, cam);
+})(lastTime);
+})();
+</script>
+</body>
+</html>
+= lerp(cam.fov, 60, clamp(dt * 3, 0, 1));
     cam.updateProjectionMatrix();
   } else if (cutActive) {
     updateCutsceneCamera(now);
